@@ -4,8 +4,10 @@
 *
 !*/
 
-# Kurallar
+# Kurallar, tanıtım ve lisans
 !/CLAUDE.md
+!/Readme.md
+!/License
 !/.gitignore
 
 # Kod (Araclar, Remotion ve video klasörlerindeki videoya özel betikler)
