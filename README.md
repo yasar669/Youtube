@@ -18,6 +18,7 @@ Tekrar eden altyapı (altyazı, ses zinciri, harita, bayrak dolgusu, kodlama aya
 Araclar/                   Python, Swift ve shell araçları: seslendirme, ses temizleme, harita verisi, kare denetimi
 Remotion/Uretim.mjs        Üretim hattı: render, birleştirme, ölçüm, kontrol karesi ve kapak
 Remotion/Kaynak/Ortak/     Ortak ve parametreli Remotion bileşenleri: harita, bayrak, altyazı, filigran
+Remotion/Kaynak/Ortak/Countryball/  Countryball animasyonu: senaryo dili, hareket motoru, ifadeler, konuşma balonu, sahneler
 Remotion/Kaynak/Kimlik/    Kimlik tasarımları: profil resmi ve çizgi karakter
 Remotion/Kaynak/Videolar/  Bu hatla üretilmiş videoların sahneleri, planı ve metni
 Videolar/Shorts|Uzun/      Videoya özel betikler: ekran yazıları, kart tanımları, ses karışımı
@@ -51,6 +52,7 @@ npm run yardim
 ```sh
 npm run studio                                    # Remotion Studio
 npm run uret -- <Video>                           # render, birleştirme ve ölçüm
+npm run uret -- <Video> --remotionSes             # sesi Remotion'da kurulan sahneler (countryball)
 npm run kare -- <Video> 27s 4:29                  # belirli anlardan kontrol karesi
 npm run kapak -- <Video> <Kompozisyon> Kapak.png  # kapak görseli
 python3 -I Araclar/KareAtlama.py <video.mp4>      # teslim öncesi kare atlama ve durgunluk taraması

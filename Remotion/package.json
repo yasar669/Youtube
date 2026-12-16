@@ -7,6 +7,7 @@
     "still": "remotion still",
     "render": "node Uretim.mjs render",
     "birlestir": "node Uretim.mjs birlestir",
+    "ses": "node Uretim.mjs ses",
     "uret": "node Uretim.mjs uret",
     "olc": "node Uretim.mjs olc",
     "kare": "node Uretim.mjs kare",

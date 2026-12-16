@@ -40,6 +40,7 @@ import {BirinciDunyaSavasiKompozisyonlari} from './Videolar/BirinciDunyaSavasi/V
 import {OsmanliGeriDonuyorKompozisyonlari} from './Videolar/OsmanliGeriDonuyor/Video';
 import {MogolImparatorluguKompozisyonlari} from './Videolar/MogolImparatorlugu/Video';
 import {NapolyonKompozisyonlari} from './Videolar/Napolyon/Video';
+import {CountryballDemoKompozisyonlari} from './Videolar/CountryballDemo/Video';
 
 // Rotuslu fotograf (Araclar/PortreRotus): goz ortasi yatayda merkeze alinir, gozler dairenin %41 hizasina gelir
 const fotoKadraj = (bilgi: typeof Portre04Rotus, kaynak: string, yuzGenislikOrani: number, merkezY: number) => {
@@ -221,6 +222,7 @@ export const Kok: React.FC = () => (
 		<OsmanliGeriDonuyorKompozisyonlari />
 		<MogolImparatorluguKompozisyonlari />
 		<NapolyonKompozisyonlari />
+		<CountryballDemoKompozisyonlari />
 		<BayrakCizimKompozisyonlari />
 	</>
 );

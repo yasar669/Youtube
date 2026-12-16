@@ -25,3 +25,25 @@ export const Filigran: React.FC = () => (
 		YASAR NIGIZ
 	</div>
 );
+
+// Landscape (16:9) watermark, identical to the one in the Africa long video (AfrikaBagimsizligi/Video.tsx): bottom right,
+// right 46 px, bottom 30 px, label font 700, 22 px, letter spacing 6 px, cream #F2EAD6, opacity 0.34. Rule 18: the look
+// is not changed by the agent on its own.
+export const LandscapeWatermark: React.FC = () => (
+	<div
+		style={{
+			position: 'absolute',
+			right: 46,
+			bottom: 30,
+			fontFamily: yaziTipleri.etiket,
+			fontWeight: 700,
+			fontSize: 22,
+			letterSpacing: 6,
+			color: '#F2EAD6',
+			opacity: 0.34,
+			textShadow: '0 1px 6px rgba(0,0,0,0.8)',
+		}}
+	>
+		YASAR NIGIZ
+	</div>
+);

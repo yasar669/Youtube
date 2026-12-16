@@ -2,7 +2,8 @@
 // Standart ayarlar burada sabittir; her videoda komutlar yeniden yazilmaz.
 //   render    : sessiz goruntu, h264 + donanim hizlandirma zorunlu (Kural 3, 6), 20M, 6 paralel -> Cikti/Goruntu.mp4
 //   birlestir : Goruntu.mp4 + Ses/Karisim.wav -> Cikti/<Video>.mp4 (goruntu yeniden kodlanmaz: -c:v copy, AAC 320k)
-//   uret      : render + birlestir + olc
+//   ses       : sesi Remotion'da kurulan sahnelerin (countryball) ses izi -> Ses/Karisim.wav, -14 LUFS
+//   uret      : render + birlestir + olc (--remotionSes ile once ses)
 //   olc       : sure, cozunurluk, ses yuksekligi (LUFS, true peak), parlaklik dagilimi, her 10 sn'den kare panosu
 //   kare      : istenen anlardan kontrol karesi (tek paketleme; KareOrnekle.mjs)
 //   kapak     : Still kompozisyonunu PNG olarak Cikti klasorune yazar
@@ -89,6 +90,21 @@ const render = (v) => {
 	console.log(`render bitti: ${dk} dk`);
 };
 
+// Scenes that build their own sound inside Remotion (countryball lines and effects): render the audio track alone,
+// then normalise it with two-pass loudnorm (measure, then one linear gain) so the mix keeps its dynamics.
+const renderAudio = (v) => {
+	const raw = path.join(v.klasor, 'Ses', 'RemotionSes.wav');
+	const target = path.join(v.klasor, 'Ses', 'Karisim.wav');
+	fs.mkdirSync(path.dirname(target), {recursive: true});
+	console.log(`ses: ${v.kompozisyon} -> ${path.relative(REPO, target)} (Remotion audio track, ${HEDEF_LUFS} LUFS)`);
+	calistir(REMOTION_BIN, ['render', v.kompozisyon, raw, '--codec', 'wav', '--log', 'error']);
+	const norm = `loudnorm=I=${HEDEF_LUFS}:TP=-1.5:LRA=11`;
+	const report = yakala('ffmpeg', ['-hide_banner', '-nostats', '-i', raw, '-af', `${norm}:print_format=json`, '-f', 'null', '-']);
+	const m = JSON.parse(report.slice(report.lastIndexOf('{'), report.lastIndexOf('}') + 1));
+	const second = `${norm}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
+	calistir('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', second, '-ar', '48000', '-c:a', 'pcm_s24le', target], REPO);
+};
+
 const birlestir = (v) => {
 	const goruntu = path.join(v.cikti, 'Goruntu.mp4');
 	const ses = secenek('ses', path.join(v.klasor, 'Ses', 'Karisim.wav'));
@@ -170,7 +186,8 @@ const kapak = (v) => {
 const YARDIM = `Kullanim: npm run <komut> -- <Video> [secenekler]
   render <Video>        sessiz goruntu -> Cikti/Goruntu.mp4   [--bitrate 20M] [--paralel 6] [--kompozisyon Id]
   birlestir <Video>     Goruntu.mp4 + Ses/Karisim.wav -> Cikti/<Video>.mp4, sonra olc   [--ses yol]
-  uret <Video>          render + birlestir + olc
+  ses <Video>           Remotion'da kurulan ses izi (countryball) -> Ses/Karisim.wav, -14 LUFS
+  uret <Video>          render + birlestir + olc   [--remotionSes: once ses]
   olc <Video> [dosya]   sure, ses (LUFS), parlaklik, 10 sn kare panosu
   kare <Video> <zaman..> kontrol kareleri: 27s | 4:29 | kare no   [--olcek 0.5] [--klasor yol]
   kapak <Video> <StillId> [dosyaAdi.png]   Cikti klasorune PNG   [--uzerine]
@@ -185,8 +202,14 @@ switch (komut) {
 		olc(v, birlestir(v));
 		break;
 	}
+	case 'ses':
+		renderAudio(videoBul(arglar[0]));
+		break;
 	case 'uret': {
+		const remotionAudio = arglar.includes('--remotionSes');
+		if (remotionAudio) arglar.splice(arglar.indexOf('--remotionSes'), 1);
 		const v = videoBul(arglar[0]);
+		if (remotionAudio) renderAudio(v);
 		render(v);
 		olc(v, birlestir(v));
 		break;

@@ -6,6 +6,7 @@
     "studio": "npm --prefix Remotion run studio",
     "render": "node Remotion/Uretim.mjs render",
     "birlestir": "node Remotion/Uretim.mjs birlestir",
+    "ses": "node Remotion/Uretim.mjs ses",
     "uret": "node Remotion/Uretim.mjs uret",
     "olc": "node Remotion/Uretim.mjs olc",
     "kare": "node Remotion/Uretim.mjs kare",
