@@ -4,7 +4,7 @@
 # vurus zumu ve gecisler Remotion'da serbestce eklenir, buyutme isi bir kez yapilir.
 #
 # Asamalar (her plaka icin):
-#   1) Yuz yolu: Araclar/YuzTakip ciktisindan konusmaci izlenir (bir onceki konuma en yakin yuz), kareye aradegerlenir ve
+#   1) Yuz yolu: Araclar/YuzTakip.py ciktisindan konusmaci izlenir (bir onceki konuma en yakin yuz), kareye aradegerlenir ve
 #      Gauss ile yumusatilir (--yumusatma, sn). Kadraj yuze kilitlenir; elde cekimin titremesi buyuk olcude sonumlenir.
 #   2) Pencere: her karede 9:16 pencere; yuksekligi plandaki anahtar degerler arasinda yumusak gecer (yavas itme), yuz
 #      pencerenin yuzX/yuzY oranina yerlesir, pencere kaynak sinirlarinin icinde tutulur.
@@ -32,6 +32,7 @@
 #   python -I Araclar/CekimPlakasi.py --video V.mp4 --yuz Yuzler.json \
 #       --plan Plakalar.json --cikti Remotion/Public/Videolar/X/Plaka [--esrgan <RealEsrgan klasoru>] \
 #       [--yalniz C2,C3] [--onizleme] [--kuru]
+#   --yuz: python -I Araclar/YuzTakip.py V.mp4 Yuzler.json ile uretilir.
 #   --onizleme: ESRGAN atlanir (hizli taslak; plaka boyutlari ayni kalir). --kuru: yalnizca bolge ve sure tahmini.
 #   --koru: ESRGAN yeniden calistirilmaz; cikti klasorundeki mevcut ESRGAN plakalarina koruma (asama 5) uygulanir.
 #   Plan alanlari: yuzPay (yuz icindeki ESRGAN orani carpani, varsayilan --yuzPay), logoKoru (varsayilan true).

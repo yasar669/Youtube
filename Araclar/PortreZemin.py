@@ -1,5 +1,5 @@
 # PortreZemin (ortak arac, Kural 9): bir portrenin arka planini degistirir.
-# Girdi fotografi ile KonuAyir'in seffaf PNG'si (alfa maske) alinir. Eski arka planin rengi kenarda hale
+# Girdi fotografi ile Araclar/KonuAyir.py'nin seffaf PNG'si (alfa maske) alinir. Eski arka planin rengi kenarda hale
 # birakmasin diye kenar renkleri temizlenir, maske istenirse alt piksel duzeyinde daraltilir, goruntu
 # kirpilip buyutulur ve yumusak gradyanli bir studyo zeminine yerlestirilir. Zeminin yapay duz gorunmemesi
 # icin tum kareye ayni seviyede ince gren eklenir.
@@ -8,6 +8,7 @@
 #   python -I Araclar/PortreZemin.py <girdi> <saydam.png> <cikti_oneki>
 #       [--kirp x y g h] [--boyut G Y] [--zemin "#c6c3be"] [--kenarZemin "#9d9a96"] [--merkez 0.5 0.32]
 #       [--daralt 0.6] [--gecis 0.8] [--rehber 4] [--eps 1e-3] [--temizle 0] [--keskin 0.35] [--gren 0.008] [--jpeg]
+# <saydam.png>: python -I Araclar/KonuAyir.py <girdi> <saydam.png> (uzun kenar verilmeden; girdiyle ayni boyutta olmali).
 # --kirp: girdi pikseli (sol, ust, genislik, yukseklik). --merkez: gradyanin isik merkezi (0-1 oran).
 # --rehber: rehberli filtre yaricapi (0 kapatir); --disBant: maskenin disari tasabilecegi en fazla piksel. --gecis <1 kenari sertlestirir. --temizle: JPEG blok temizligi (3 hafif).
 # --hazir: <saydam.png> zaten temizlenmis RGBA kesimdir (ornegin birlestirilmis portre); <girdi> icin - verilir.

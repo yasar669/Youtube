@@ -15,9 +15,11 @@ Tekrar eden altyapı (altyazı, ses zinciri, harita, bayrak dolgusu, kodlama aya
 ## Klasör yapısı
 
 ```
-Araclar/                   Python ve Swift araçları: seslendirme, ses temizleme, harita verisi, kare denetimi
+Araclar/                   Python araçları: seslendirme, ses temizleme, harita verisi, portre ve yüz araçları, kare denetimi
 Araclar/Ortak/Platform.py  Python araçlarının sistemler arası farkları: ProRes kodlayıcısı, ortam ve veri klasörleri
 Araclar/Ortak/LocalModels.py  Seslendirme, Whisper, gürültü temizleme ve görüntü modelleri: Mac'te MLX, her sistemde PyTorch
+Araclar/Ortak/VisionModels.py Yüz, yüz noktası ve konu maskesi modelleri: Mac'te Apple Vision, her sistemde açık modeller
+Araclar/Ortak/Goruntu.py   Portre araçlarının ortak görüntü işleme altyapısı
 Remotion/Uretim.mjs        Üretim hattı: render, birleştirme, ölçüm, kontrol karesi ve kapak
 Remotion/Platform.mjs      Üretim hattının sistemler arası farkları: donanım kodlayıcısı seçimi ve denemesi
 Remotion/Kaynak/Ortak/     Ortak ve parametreli Remotion bileşenleri: harita, bayrak, altyazı, filigran
@@ -60,17 +62,27 @@ Yol `SPEECH_BACKEND=mlx` ya da `torch` ile zorlanabilir. Araçlar modelleri MLX 
 
 PyTorch yolunda DeepFilterNet gürültü temizliği, projenin hazır derlenmiş `deep-filter` programıyla yapılır ([v0.5.6 sürüm sayfası](https://github.com/Rikorose/DeepFilterNet/releases/tag/v0.5.6)). Program PATH'e konur ya da yeri `DEEP_FILTER` ile verilir; bulunamazsa araç, sisteme uygun dosyanın adresini söyleyerek durur. Arşiv sesinin önerilen kipi (`ArsivSesi.py --temizleyici se`, ClearerVoice) bu programı gerektirmez; ayrı bir PyTorch ortamında çalışır ve ortamın yeri `SES_ONARIM` ile değiştirilebilir.
 
-Şimdilik yalnızca macOS'ta çalışan araçlar: Swift Vision görüntü araçları (`Derle.sh`, Xcode Command Line Tools ile). Bazı görüntü araçları ayrıca `opencv-python` ister.
+### Portre ve yüz araçları
+
+`KonuAyir`, `YuzIzle`, `YuzTakip`, `PortreRotus` ve `PortreCizim` yüz kutusu, yüz noktaları ve konu maskesini iki yoldan alır (`Araclar/Ortak/VisionModels.py`); görüntü işlemenin kendisi her sistemde aynı Python kodudur:
+
+| Yol | Nerede | Kurulum |
+| --- | --- | --- |
+| Apple Vision | macOS (varsayılan) | `pip install numpy pillow opencv-python pyobjc-framework-Vision pyobjc-framework-Quartz` |
+| Açık modeller | macOS, Windows, Linux | `pip install numpy pillow opencv-python mediapipe "rembg[cpu]"` (NVIDIA ekran kartıyla `rembg[gpu]`) |
+
+Açık modeller OpenCV YuNet (yüz kutusu), MediaPipe (yüz noktaları, üst beden) ve BiRefNet'tir (konu maskesi); ilk kullanımda yaklaşık 240 MB indirilir. Yol `VISION_BACKEND=apple` ya da `open` ile, konu maskesi modeli `SUBJECT_MODEL` ile değiştirilebilir. Apple Vision yolu, bu araçların önceki Swift sürümleriyle aynı çıktıyı verir. Açık modeller yüzü ve noktaları aynı adlarla ve aynı sayıda verir, ama farklı modeller oldukları için konumlar birkaç piksel ayrılır.
+
+Yalnızca macOS'ta çalışan araç: `KarikaturUret` (Apple Image Playground; `Araclar/Derle.sh` ile derlenir, Xcode Command Line Tools gerekir). Diğer sistemlerde karikatür `KarikaturYerel.py` (FLUX.2) ile yapılır.
 
 ## Kurulum
 
 ```sh
 npm install --prefix Remotion
-Araclar/Derle.sh
 npm run yardim
 ```
 
-`Derle.sh` Swift araçlarını derler; derlenmiş dosyalar repoda tutulmaz.
+Python paketleri kullanılacak araçlara göre kurulur (yukarıdaki tablolar). macOS'ta `KarikaturUret` gerekiyorsa `Araclar/Derle.sh` çalıştırılır; derlenmiş dosya repoda tutulmaz.
 
 ## Kullanım
 
@@ -92,6 +104,7 @@ Windows'ta `python3` yerine `py` ya da `python` yazılır. Python araçları Tü
 node Tests/PipelineTests.mjs   # render, ProRes ara dosyası, renkler, donanım kodlayıcısı ve ölçüm
 python3 Tests/ToolTests.py     # Python araçları, model adları, Türkçe harfli klasörler ve kaynak kod denetimi
 python3 Tests/SpeechTests.py   # PyTorch yolunda Kokoro seslendirmesi ve Whisper kelime zamanlaması (ilk çalıştırmada ~450 MB model indirir)
+python3 Tests/VisionTests.py   # portre ve yüz araçları, bu bilgisayardaki her görüntü yolunda (ilk çalıştırmada ~240 MB model indirir)
 ```
 
 Bu denetimler GitHub'da her gönderimde macOS, Windows ve Linux'ta çalışır (`.github/workflows/Platforms.yml`). Denetim makinelerinde ekran kartı olmadığı için donanım kodlaması orada yalnızca kodlayıcı bulunursa denenir; bulunmazsa üretim hattının açık hata mesajıyla durduğu doğrulanır.

@@ -1,4 +1,4 @@
-# SikkeKirp: zemini ayrilmis eser PNG'sini (KonuAyir ciktisi) temizler ve kenarindan kirpar.
+# SikkeKirp: zemini ayrilmis eser PNG'sini (python -I Araclar/KonuAyir.py ciktisi) temizler ve kenarindan kirpar.
 #  --elips: alfa maskesine moment yontemiyle elips oturtup disini atar (muze vitrin tirnaklari ve kenardaki
 #           kumas yansimasi gider); --daralt ile elips kucultulur (oran).
 #  --kenar: alfa maskesini piksel cinsinden iceri ceker (renkli sacak temizligi).
