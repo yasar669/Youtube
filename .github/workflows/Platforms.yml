@@ -1,0 +1,56 @@
+# Platforms: runs the pipeline and tool checks on macOS, Windows and Linux on every push (README: Gereksinimler).
+# CI machines have no GPU, so the hardware H.264 step runs only where an encoder is found; elsewhere the pipeline must stop
+# with its documented message. Everything else runs fully: Remotion render, the ProRes intermediate and its BT.709
+# colours, the audio, image and frame-scan tools, in folders named with Turkish letters.
+name: Platforms
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Remotion/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: FFmpeg
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q ffmpeg ;;
+            macOS) brew install ffmpeg ;;
+            Windows) choco install ffmpeg -y --no-progress ;;
+          esac
+          ffmpeg -hide_banner -version | head -1
+
+      - name: Python packages
+        run: python -m pip install numpy shapely pillow pyshp
+
+      - name: Remotion
+        run: npm ci --prefix Remotion
+
+      - name: Tool tests
+        run: python Tests/ToolTests.py
+
+      - name: Pipeline tests
+        run: node Tests/PipelineTests.mjs

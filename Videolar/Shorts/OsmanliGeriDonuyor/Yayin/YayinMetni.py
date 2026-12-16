@@ -72,7 +72,7 @@ ekler = {
 	'aciklamaTr': ACIKLAMA_TR,
 	'okumaNotu': 'Videoda anlatım yoktur; hikâyeyi ekran yazıları ve konuşma balonları taşır. Zaman damgaları yazının ekranda belirdiği saniyedir. Müzik yüklemede YouTube kütüphanesinden eklenir (The Neighbourhood, “Softcore”, slowed + reverb sürümü, aria kaydı, 3:01.4’ten).',
 }
-(burasi.parent / 'Senaryo' / 'TurkceEkler.json').write_text(json.dumps(ekler, ensure_ascii=False, indent=1))
+(burasi.parent / 'Senaryo' / 'TurkceEkler.json').write_text(json.dumps(ekler, ensure_ascii=False, indent=1), encoding='utf-8')
 
 md = f'''# Osmanli Geri Donuyor: YouTube yayin metni
 
@@ -118,5 +118,5 @@ yuklenir; baska saat soylenmedikce Turkiye saatiyle 17:00'de yayinlanir.
 ## Etiketler
 {etiketMetni}
 '''
-(burasi / 'YouTube.md').write_text(md)
+(burasi / 'YouTube.md').write_text(md, encoding='utf-8')
 print('baslik', len(BASLIK), '| aciklama', len(ACIKLAMA), '| etiketler', len(etiketMetni))

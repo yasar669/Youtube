@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {FFMPEG, FFPROBE, IS_MAC, capture, fail, remotion, run, tempEnv, videoEncoder} from './Platform.mjs';
+import {FFMPEG, FFPROBE, IS_MAC, capture, fail, h264Encode, remotion, run, tempEnv, videoEncoder} from './Platform.mjs';
 
 const REMOTION = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(REMOTION, '..');
@@ -95,11 +95,10 @@ const render = (v) => {
 	} else {
 		// a failed step ends the process (fail -> process.exit skips finally), so the large file is removed on exit
 		const ara = path.join(v.cikti, 'Goruntu.ara.mov');
-		const {input, output} = videoEncoder().args(bitrate); // checks the bitrate before the long render
+		const kodlama = h264Encode(ara, hedef, bitrate); // checks the bitrate before the long render
 		process.on('exit', () => fs.rmSync(ara, {force: true}));
 		remotionCalistir(['render', v.kompozisyon, ara, '--codec', 'prores', '--prores-profile', '4444', '--color-space', 'bt709', '--muted', '--concurrency', paralel, ...aralik, '--log', 'error']);
-		const renk = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
-		calistir(FFMPEG, ['-hide_banner', '-v', 'error', '-y', ...input, '-i', ara, '-map', '0:v:0', ...output, ...renk, '-an', '-movflags', '+faststart', hedef], REPO);
+		calistir(FFMPEG, kodlama, REPO);
 		fs.rmSync(ara, {force: true});
 	}
 	const dk = ((Date.now() - bas) / 60000).toFixed(1);
@@ -171,7 +170,8 @@ const olc = (v, dosya) => {
 	const sutun = 10;
 	const satir = Math.ceil(sure / 10 / sutun);
 	const pano = path.join(geciciKlasor(v.ad), 'Pano10sn.jpg');
-	yakala(FFMPEG, ['-hide_banner', '-v', 'error', '-y', '-i', dosya, '-vf', `fps=1/10,scale=${dikey ? '108:192' : '192:108'},tile=${sutun}x${satir}`, '-frames:v', '1', pano]);
+	// first frame, then one every 10 s (fps=1/10 gives no frame at all for videos under 5 s)
+	yakala(FFMPEG, ['-hide_banner', '-v', 'error', '-y', '-i', dosya, '-vf', `select='isnan(prev_selected_t)+gte(t-prev_selected_t\\,10)',scale=${dikey ? '108:192' : '192:108'},tile=${sutun}x${satir}`, '-frames:v', '1', pano]);
 	console.log(`  pano        ${pano} (her 10 sn'den bir kare)`);
 	console.log(uyarilar.length ? `\nUYARI:\n  - ${uyarilar.join('\n  - ')}` : '\nUyari yok.');
 };

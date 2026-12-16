@@ -4,6 +4,7 @@
 //   tempEnv(dir)     points every temp-folder variable of a child process at one folder (TMPDIR on macOS and Linux,
 //                    TEMP and TMP on Windows)
 //   videoEncoder()   picks this machine's H.264 hardware encoder and proves it with a short test encode (Rule 6)
+//   h264Encode(...)  the FFmpeg arguments that turn an intermediate file into the final H.264 video (yuv420p, BT.709)
 //   run / capture    start a program and stop with a readable message when it is missing or fails
 // Remotion encodes H.264 in hardware only on macOS (VideoToolbox) and on NVIDIA cards. Everywhere else the pipeline renders
 // an intermediate ProRes 4444 file and FFmpeg encodes it with the machine's own hardware encoder (Rule 3). Software
@@ -92,6 +93,13 @@ const tryEncoder = (encoder) => {
 	const globals = input.filter((_, i) => input[i] !== '-hwaccel' && input[i - 1] !== '-hwaccel'); // -hwaccel only decodes
 	const r = capture(FFMPEG, ['-hide_banner', '-v', 'error', ...globals, '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30:duration=0.2', ...output, '-frames:v', '6', '-f', 'null', '-'], {allowFailure: true});
 	return r.ok ? null : r.out.trim().split('\n').slice(-1)[0] || 'deneme kodlamasi basarisiz';
+};
+
+// The colour tags match Remotion's --color-space bt709 conversion, so players read the colours as they were drawn
+export const h264Encode = (input, output, bitrate) => {
+	const args = videoEncoder().args(bitrate);
+	const colour = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
+	return ['-hide_banner', '-v', 'error', '-y', ...args.input, '-i', input, '-map', '0:v:0', ...args.output, ...colour, '-an', '-movflags', '+faststart', output];
 };
 
 let chosen;

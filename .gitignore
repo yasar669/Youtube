@@ -25,6 +25,9 @@
 !/Remotion/package-lock.json
 !/Remotion/tsconfig.json
 
+# Üç sistemde otomatik kontrol (GitHub Actions)
+!/.github/workflows/*.yml
+
 # Remotion kaynaklarındaki veri dosyaları (Fotolar.json, Muzik.json gibi)
 !/Remotion/Kaynak/**/*.json
 

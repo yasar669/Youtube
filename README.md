@@ -75,7 +75,16 @@ npm run kapak -- <Video> <Kompozisyon> Kapak.png  # kapak görseli
 python3 -I Araclar/KareAtlama.py <video.mp4>      # teslim öncesi kare atlama ve durgunluk taraması
 ```
 
-Windows'ta `python3` yerine `py` ya da `python` yazılır.
+Windows'ta `python3` yerine `py` ya da `python` yazılır. Python araçları Türkçe harfli dosya adlarını bozmadan yazsın diye Windows'ta bir kez `setx PYTHONUTF8 1` çalıştırılır.
+
+## Denetim
+
+```sh
+node Tests/PipelineTests.mjs   # render, ProRes ara dosyası, renkler, donanım kodlayıcısı ve ölçüm
+python3 Tests/ToolTests.py     # Python araçları, Türkçe harfli klasörler ve kaynak kod denetimi
+```
+
+Bu iki denetim GitHub'da her gönderimde macOS, Windows ve Linux'ta çalışır (`.github/workflows/Platforms.yml`). Denetim makinelerinde ekran kartı olmadığı için donanım kodlaması orada yalnızca kodlayıcı bulunursa denenir; bulunmazsa üretim hattının açık hata mesajıyla durduğu doğrulanır.
 
 `<Video>`, `Videolar/Shorts` veya `Videolar/Uzun` altındaki klasörün adıdır (örneğin `NormandiyaCikarmasi`).
 
