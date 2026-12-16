@@ -3,7 +3,7 @@
 #      parca: sarki kendi hizinda ve kesintisiz, 2.0 sn'den baslar (yumusak giris), sonda kararma. Plan birden fazla parca ve
 #      kopru ugultusu da tasiyabilir (eski surum; bkz. Arastirma/MuzikAnalizi.md).
 #   2) Anlatim: kanal sesi cumleleri plandaki video saniyelerine yerlesir ve uzun video zinciriyle ayni temizlikten gecer
-#      (Araclar/SesKarisimi.sh: highpass 70 Hz, de-esser, hafif sikistirma).
+#      (Araclar/SesKarisimi.py: highpass 70 Hz, de-esser, hafif sikistirma).
 #   3) Muzik anlatim sirasinda sidechaincompress ile kisilir (Kural 7); bosluklarda nasheed tam seviyede duyulur.
 #   4) Iki gecisli loudnorm: -14 LUFS, gercek tepe -1.5 dBTP.
 # Kullanim: python3 -I Ses/Karistir.py  (video klasorunden; cikti: Ses/Karisim.wav)
@@ -75,10 +75,10 @@ ff(
 
 # 4) Iki gecisli loudnorm
 olcum = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(ISLENMIS / 'KarisimHam.wav'), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
-                       capture_output=True, text=True).stderr
+                       capture_output=True, encoding='utf-8', errors='replace').stderr
 o = json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}', olcum, re.S).group(0))
 ff('-i', str(ISLENMIS / 'KarisimHam.wav'), '-af',
    f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={o['input_i']}:measured_TP={o['input_tp']}:measured_LRA={o['input_lra']}:measured_thresh={o['input_thresh']}:offset={o['target_offset']}:linear=true,aresample=48000",
    '-c:a', 'pcm_s24le', str(KLASOR / 'Karisim.wav'))
-son = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(KLASOR / 'Karisim.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+son = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(KLASOR / 'Karisim.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, encoding='utf-8', errors='replace').stderr
 print('Karisim.wav', ' '.join(l.strip() for l in son.splitlines() if re.match(r'\s+(I|LRA|Peak):', l)))

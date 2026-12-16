@@ -39,15 +39,19 @@
 # Cikti 48 kHz mono 24 bit WAV.
 import argparse
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'Ortak'))
+from Platform import data_dir, venv_python  # noqa: E402
+
 SR = 48000
 NETLIK_EQ = 'equalizer=f=300:t=o:w=1.0:g=-3,equalizer=f=1500:t=o:w=1.0:g=1.5,equalizer=f=2800:t=o:w=1.2:g=6,equalizer=f=4200:t=o:w=0.8:g=3.5'
 SR_EQ = 'equalizer=f=200:t=o:w=1.2:g=2,equalizer=f=1400:t=o:w=1.2:g=-2.5,equalizer=f=2800:t=o:w=1.2:g=8,equalizer=f=4000:t=o:w=0.8:g=3,lowpass=f=10000:p=2'
-SR_PY = Path.home() / '.local/share/SesOnarim/bin/python'
+SR_PY = venv_python(data_dir('SesOnarim', 'SES_ONARIM'))  # separate PyTorch environment (ClearerVoice)
 # SE kipinde temizleyicinin cikisina cok az dokunulur: buyuk netlik yukseltmesi kalan hisirtiyi buyutur, yanki ve sert
 # sikistirma harmonik olmayan enerji ekler (olcum: 1.5-5 kHz HNR SE cikisinda 10.8 dB, +9 dB EQ + yanki sonrasi 5.7 dB).
 # Parlaklik harmonik uyaricidan gelir: temiz sesin 2 kHz ustundeki harmoniklerinden ust harmonik turetir (gurultulu seste
@@ -86,7 +90,7 @@ def yaz(yol, x):
 
 
 def lufs(yol):
-	o = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(yol), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+	o = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(yol), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, encoding='utf-8', errors='replace').stderr
 	satir = [s for s in o.splitlines() if s.strip().startswith('I:')]
 	return float(satir[-1].split()[1])
 

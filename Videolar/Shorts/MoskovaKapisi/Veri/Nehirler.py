@@ -35,5 +35,5 @@ for kayit, sekil in zip(r.records(), r.shapes()):
 		if len(ic) < 2:
 			continue
 		cikti.append({'ad': ad, 'sira': sira, 'p': [merkator(*p) for p in nok if KUTU[0] - 1 <= p[0] <= KUTU[2] + 1 and KUTU[1] - 1 <= p[1] <= KUTU[3] + 1]})
-json.dump({'kaynak': 'Natural Earth 10m rivers_lake_centerlines (kamu mali)', 'nehirler': cikti}, open(sys.argv[2], 'w'), ensure_ascii=False)
+json.dump({'kaynak': 'Natural Earth 10m rivers_lake_centerlines (kamu mali)', 'nehirler': cikti}, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False)
 print(len(cikti), 'parca;', sorted({c['ad'] for c in cikti}))

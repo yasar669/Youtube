@@ -1,6 +1,6 @@
 # MuzikMontaj: birden cok muzik parcasini zaman cizelgesine gore tek bir muzik izine dizer (ortak altyapi, Kural 9).
 # Her parca kaynagin belli bir noktasindan baslar, hedefte belli bir anda girer, yumusak giris/cikis ve kazancla yerlesir;
-# parcalar ust uste binerek capraz gecis yapar. Cikti, Araclar/SesKarisimi.sh'ye muzik olarak verilir (anlatim sirasinda
+# parcalar ust uste binerek capraz gecis yapar. Cikti, Araclar/SesKarisimi.py'ye muzik olarak verilir (anlatim sirasinda
 # otomatik kisma ve loudnorm orada yapilir). Video akisina dokunmaz.
 #
 # Zamanlar saniye olarak veya anlatimin Zamanlama.json'undaki bir sahneye bagli verilebilir; boylece anlatim yeniden
@@ -22,9 +22,9 @@ from pathlib import Path
 
 tanimYolu, cikti = Path(sys.argv[1]), sys.argv[2]
 yalnizPlan = '--yalniz-plan' in sys.argv
-t = json.load(open(tanimYolu))
+t = json.load(open(tanimYolu, encoding='utf-8'))
 sr = t.get('ornekleme', 48000)
-zaman = json.load(open(tanimYolu.parent / t['zamanlama'])) if 'zamanlama' in t else None
+zaman = json.load(open(tanimYolu.parent / t['zamanlama'], encoding='utf-8')) if 'zamanlama' in t else None
 sahneler = {s['id']: s for s in zaman['sahneler']} if zaman else {}
 
 
@@ -40,7 +40,7 @@ toplamSure = coz(t['sure'])
 
 
 def kaynakSuresi(dosya: Path) -> float:
-	r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(dosya)], capture_output=True, text=True)
+	r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(dosya)], capture_output=True, encoding='utf-8', errors='replace')
 	return float(r.stdout.strip())
 
 

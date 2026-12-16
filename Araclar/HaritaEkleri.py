@@ -56,7 +56,7 @@ ap.add_argument('--cizgiler')
 ap.add_argument('--haric', default='', help='bu onekle baslayan bolgeler atlanir (virgulle)')
 a = ap.parse_args()
 
-veri = json.load(open(a.sinirlar))
+veri = json.load(open(a.sinirlar, encoding='utf-8'))
 kart = next(k for k in veri['kartlar'] if k['id'] == a.kart)
 haric = [h for h in a.haric.split(',') if h]
 
@@ -119,7 +119,7 @@ if istenen:
 
 elle = []
 if a.cizgiler:
-	for c in json.load(open(a.cizgiler))['cizgiler']:
+	for c in json.load(open(a.cizgiler, encoding='utf-8'))['cizgiler']:
 		elle.append({'id': c['id'], 'kaynak': c.get('kaynak', ''), 'cizgi': yuvarla(mercator(lon, lat) for lon, lat in c['noktalar'])})
 
 # Kiyi: tum bolgelerin birlesiminin dis halkalari (adalar dahil, goller haric)
@@ -129,5 +129,5 @@ for p in (birlesim.geoms if birlesim.geom_type == 'MultiPolygon' else [birlesim]
 	if p.area >= 0.02:
 		kiyi.append(yuvarla(mercator(x, y) for x, y in p.exterior.simplify(0.01).coords))
 
-json.dump({'kart': a.kart, 'ortakSinirlar': ortak, 'duzParcalar': duz, 'nehirler': nehirler, 'cizgiler': elle, 'kiyi': kiyi}, open(a.cikti, 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'kart': a.kart, 'ortakSinirlar': ortak, 'duzParcalar': duz, 'nehirler': nehirler, 'cizgiler': elle, 'kiyi': kiyi}, open(a.cikti, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(f'ortak sinir {len(ortak)}, duz parca {len(duz)} ({sum(d["uzunluk"] for d in duz):.0f} der), nehir parcasi {len(nehirler)}, elle cizgi {len(elle)}')

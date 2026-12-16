@@ -17,7 +17,7 @@
 import json
 from pathlib import Path
 
-NEHIR = json.loads(Path(__file__).with_name('MississippiHatti.json').read_text())['nokta']
+NEHIR = json.loads(Path(__file__).with_name('MississippiHatti.json').read_text(encoding='utf-8'))['nokta']
 
 ORTAK = {'tolerans': 0.01, 'minAlan': 0.002, 'minDelik': 0.5}
 KUTU = (-170.0, 5.0, 20.0, 84.0)  # bati guney dogu kuzey

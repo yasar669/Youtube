@@ -229,7 +229,7 @@ if __name__ == '__main__':
 		],
 		'kartlar': KARTLAR,
 	}
-	Path(__file__).with_name('Kartlar.json').write_text(json.dumps(cikti, ensure_ascii=False, indent=1))
+	Path(__file__).with_name('Kartlar.json').write_text(json.dumps(cikti, ensure_ascii=False, indent=1), encoding='utf-8')
 	print('Kartlar.json yazildi:', len(KARTLAR), 'kart')
 	japonya = {
 		'aciklama': 'Ikinci Dunya Savasi Shorts, 1945 Japonya sahnesi (KartTanimi.py ile uretilir; elle duzenlemeyin)',
@@ -238,5 +238,5 @@ if __name__ == '__main__':
 		'kaynaklar': ['Natural Earth 10m (kamu mali): ulke sinirlari, kara ve gol katmanlari'],
 		'kartlar': KARTLAR_JAPONYA,
 	}
-	Path(__file__).with_name('KartlarJaponya.json').write_text(json.dumps(japonya, ensure_ascii=False, indent=1))
+	Path(__file__).with_name('KartlarJaponya.json').write_text(json.dumps(japonya, ensure_ascii=False, indent=1), encoding='utf-8')
 	print('KartlarJaponya.json yazildi:', len(KARTLAR_JAPONYA), 'kart')

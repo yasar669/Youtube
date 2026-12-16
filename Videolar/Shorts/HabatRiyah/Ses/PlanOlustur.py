@@ -25,7 +25,7 @@ sureler = {}
 for k in metin:
 	d = glob.glob(str(KLASOR / 'Cumleler' / f'{k}_*.wav'))
 	d = sorted(d, key=os.path.getmtime)[-1]
-	sureler[k] = (os.path.basename(d), float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', d], capture_output=True, text=True).stdout))
+	sureler[k] = (os.path.basename(d), float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', d], capture_output=True, encoding='utf-8', errors='replace').stdout))
 
 # Cumle baslangiclari (video sn). Zincir: onceki cumlenin bitisi + bosluk. Capalar sahne basina baglidir.
 yer = {}

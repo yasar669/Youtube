@@ -68,15 +68,15 @@ with tempfile.TemporaryDirectory() as gecici:
 				   input=karisim.astype(np.float32).tobytes(), check=True)
 	# 3) iki gecisli loudnorm
 	olcum = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(ara), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
-						   capture_output=True, text=True).stderr
+						   capture_output=True, encoding='utf-8', errors='replace').stderr
 	o = json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}', olcum, re.S).group(0))
 	ikinci = subprocess.run(['ffmpeg', '-hide_banner', '-y', '-i', str(ara), '-af',
 							 f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={o['input_i']}:measured_TP={o['input_tp']}:measured_LRA={o['input_lra']}:measured_thresh={o['input_thresh']}:offset={o['target_offset']}:linear=true:print_format=json,aresample=48000",
-							 '-ac', '2', '-c:a', 'pcm_s24le', str(hedef)], capture_output=True, text=True)
+							 '-ac', '2', '-c:a', 'pcm_s24le', str(hedef)], capture_output=True, encoding='utf-8', errors='replace')
 	if ikinci.returncode:
 		sys.exit(ikinci.stderr)
 	tur = re.search(r'"normalization_type"\s*:\s*"([^"]+)"', ikinci.stderr)
 	print('olcum:', {k: o[k] for k in ('input_i', 'input_tp', 'input_lra')}, '| normalizasyon:', tur.group(1) if tur else '?')
 
-son = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(hedef), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+son = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(hedef), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, encoding='utf-8', errors='replace').stderr
 print('Karisim.wav', SURE, 'sn |', ' '.join(l.strip() for l in son.splitlines() if re.match(r'\s+(I|Peak):', l)))

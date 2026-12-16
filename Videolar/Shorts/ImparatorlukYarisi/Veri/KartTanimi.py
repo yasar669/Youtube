@@ -76,5 +76,5 @@ if __name__ == '__main__':
 		],
 		'kartlar': KARTLAR,
 	}
-	Path(__file__).with_name('Kartlar.json').write_text(json.dumps(cikti, ensure_ascii=False, indent=1))
+	Path(__file__).with_name('Kartlar.json').write_text(json.dumps(cikti, ensure_ascii=False, indent=1), encoding='utf-8')
 	print('Kartlar.json yazildi:', len(KARTLAR), 'kart')

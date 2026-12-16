@@ -45,12 +45,12 @@ karis = ''.join(f'[c{i}]' for i in range(n)) + (
 ff(*girdiler, '-filter_complex', ';'.join(yollar) + ';' + karis, '-map', '[a]', '-c:a', 'pcm_s24le', str(ISLENMIS / 'AnlatimYerlesik.wav'))
 
 olcum = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(ISLENMIS / 'AnlatimYerlesik.wav'), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
-                       capture_output=True, text=True).stderr
+                       capture_output=True, encoding='utf-8', errors='replace').stderr
 o = json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}', olcum, re.S).group(0))
 ff('-i', str(ISLENMIS / 'AnlatimYerlesik.wav'), '-af',
    f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={o['input_i']}:measured_TP={o['input_tp']}:measured_LRA={o['input_lra']}:measured_thresh={o['input_thresh']}:offset={o['target_offset']}:linear=true,aresample=48000",
    '-c:a', 'pcm_s24le', str(KLASOR / 'Karisim.wav'))
-son = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(KLASOR / 'Karisim.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+son = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(KLASOR / 'Karisim.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, encoding='utf-8', errors='replace').stderr
 print('Karisim.wav', SURE, 'sn', ' '.join(l.strip() for l in son.splitlines() if re.match(r'\s+(I|LRA|Peak):', l)))
 for cid, bas in YERLESIM.items():
 	print(f'  {cid}: {bas:.2f} sn')

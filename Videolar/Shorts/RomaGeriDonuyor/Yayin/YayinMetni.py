@@ -81,7 +81,7 @@ md = f'''# Roma Geri Donuyor: YouTube yayin metni
 ## Etiketler
 {etiket}
 '''
-(k / 'YouTube.md').write_text(md)
+(k / 'YouTube.md').write_text(md, encoding='utf-8')
 ekler = {
 	'baslikEn': BASLIK + HASHTAG,
 	'baslikTr': BASLIK_TR,
@@ -89,5 +89,5 @@ ekler = {
 	'aciklamaEn': ACIKLAMA,
 	'aciklamaTr': ACIKLAMA_TR,
 }
-(k.parent / 'Senaryo' / 'TurkceEkler.json').write_text(json.dumps(ekler, ensure_ascii=False, indent=1))
+(k.parent / 'Senaryo' / 'TurkceEkler.json').write_text(json.dumps(ekler, ensure_ascii=False, indent=1), encoding='utf-8')
 print('baslik', len(BASLIK), '| aciklama', len(ACIKLAMA), '| etiket', etiketBoy)

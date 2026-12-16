@@ -31,7 +31,7 @@ def kareler(video, bas, son):
 
 def fps_al(video):
 	r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'default=nw=1:nk=1', video],
-					   capture_output=True, text=True, check=True).stdout.strip()
+					   capture_output=True, encoding='utf-8', errors='replace', check=True).stdout.strip()
 	a, _, b = r.partition('/')
 	return float(a) / float(b or 1)
 

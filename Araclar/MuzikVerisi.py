@@ -100,7 +100,7 @@ if g.bolum != 2:
     veri["zarfOrta"] = [round(float(v), 3) for v in zarfOrta[:kareSayisi]]
 json.dump(
     veri,
-    open(g.cikti, "w"),
+    open(g.cikti, "w", encoding="utf-8"),
     separators=(",", ":"),
 )
 print(f"Yazildi: {g.cikti} | sekizlik {len(sekizlik)} | zarf {min(kareSayisi, len(zarfBas))} kare")

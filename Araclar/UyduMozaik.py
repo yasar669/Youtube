@@ -107,5 +107,5 @@ bilgi = {
 	"kaynak": g.kaynak or KAYNAK,
 	**({"tarih": g.tarih} if g.tarih != "default" else {}),
 }
-cikti.with_suffix(".json").write_text(json.dumps(bilgi, ensure_ascii=False) + "\n")
+cikti.with_suffix(".json").write_text(json.dumps(bilgi, ensure_ascii=False) + "\n", encoding="utf-8")
 print(f"yazildi: {cikti.with_suffix('.jpg')} ({mozaik.width}x{mozaik.height}), yeni indirilen karo {sayac}")

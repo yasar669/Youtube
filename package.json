@@ -11,6 +11,7 @@
     "olc": "node Remotion/Uretim.mjs olc",
     "kare": "node Remotion/Uretim.mjs kare",
     "kapak": "node Remotion/Uretim.mjs kapak",
+    "kodlayici": "node Remotion/Uretim.mjs kodlayici",
     "yardim": "node Remotion/Uretim.mjs yardim"
   }
 }

@@ -226,5 +226,5 @@ tanim = {
 	],
 	'kartlar': kartlar,
 }
-Path(__file__).with_name('Kartlar.json').write_text(json.dumps(tanim, ensure_ascii=False, indent=1))
+Path(__file__).with_name('Kartlar.json').write_text(json.dumps(tanim, ensure_ascii=False, indent=1), encoding='utf-8')
 print(len(kartlar), 'kart yazildi')

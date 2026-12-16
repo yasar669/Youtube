@@ -111,7 +111,7 @@ md = f'''# Birinci Dunya Savasi (37 gun): YouTube yayin metni
 ## Etiketler
 {etiket}
 '''
-(k / 'YouTube.md').write_text(md)
+(k / 'YouTube.md').write_text(md, encoding='utf-8')
 ekler = {
 	'baslikEn': BASLIK + HASHTAG,
 	'baslikTr': BASLIK_TR,
@@ -119,5 +119,5 @@ ekler = {
 	'aciklamaTr': ACIKLAMA_TR,
 	'okumaNotu': 'Videoda anlatım yoktur; hikâyeyi ekran yazıları ve konuşma balonları taşır. Zaman damgaları yazının ekranda belirdiği saniyedir. Müzik yüklemede YouTube kütüphanesinden eklenir (fennecxx, DJ ALEX, “SPOOKY (Slowed)”, 1:22.0’den).',
 }
-(k.parent / 'Senaryo' / 'TurkceEkler.json').write_text(json.dumps(ekler, ensure_ascii=False, indent=1))
+(k.parent / 'Senaryo' / 'TurkceEkler.json').write_text(json.dumps(ekler, ensure_ascii=False, indent=1), encoding='utf-8')
 print('baslik', len(BASLIK), '| aciklama', len(ACIKLAMA), '| etiket', etiketBoy)

@@ -34,7 +34,7 @@ a.add_argument("--yalnizParlaklik", action="store_true", help="referansla esitle
 g = a.parse_args()
 
 yol = Path(g.mozaik)
-bilgi = json.loads(yol.with_suffix(".json").read_text())
+bilgi = json.loads(yol.with_suffix(".json").read_text(encoding="utf-8"))
 ham = yol.with_name(yol.name + "Ham.jpg")
 if not ham.exists():
 	shutil.copy(yol.with_suffix(".jpg"), ham)
@@ -62,7 +62,7 @@ b1 = lonlat(W, 0)
 kutu = box(b0[0] - 0.1, b0[1] - 0.1, b1[0] + 0.1, b1[1] + 0.1)
 # --kara: ne_10m_land shapefile klasoru veya ayni verinin GeoJSON dosyasi (.geojson)
 if str(g.kara).endswith(".geojson"):
-	sekiller = [shape(f["geometry"]) for f in json.loads(Path(g.kara).read_text())["features"]]
+	sekiller = [shape(f["geometry"]) for f in json.loads(Path(g.kara).read_text(encoding="utf-8"))["features"]]
 else:
 	sekiller = [shape(s.__geo_interface__) for s in shapefile.Reader(f"{g.kara}/ne_10m_land.shp").shapes()]
 kara = unary_union([s.intersection(kutu) for s in sekiller if s.intersects(kutu)])
@@ -78,7 +78,7 @@ for p in getattr(kara, "geoms", [kara]):
 if g.referans:
 	import numpy as np
 	ref = Path(g.referans)
-	rb = json.loads(ref.with_suffix(".json").read_text())
+	rb = json.loads(ref.with_suffix(".json").read_text(encoding="utf-8"))
 	rim = Image.open(ref.with_suffix(".jpg")).convert("RGB")
 	rz = rb["zum"]
 	def rpx(lon, lat):
@@ -108,5 +108,5 @@ if g.doku > 0:
 sonuc = Image.composite(im, duz, maske)
 sonuc.save(yol.with_suffix(".jpg"), quality=90, optimize=True)
 bilgi["denizMaskesi"] = f"Natural Earth 10m kara (tampon {g.tampon} derece), deniz rengi #{g.renk}, doku {g.doku}" + (f", renk esleme {g.referans} kazanc {bilgiRenk}" if g.referans else "")
-yol.with_suffix(".json").write_text(json.dumps(bilgi, ensure_ascii=False) + "\n")
+yol.with_suffix(".json").write_text(json.dumps(bilgi, ensure_ascii=False) + "\n", encoding="utf-8")
 print(f"yazildi: {yol.with_suffix('.jpg')} ({W}x{H}); ozgun: {ham.name}")

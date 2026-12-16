@@ -70,5 +70,5 @@ cizgi = linemerge(unary_union(parcalar)).simplify(0.03)
 hatlar = [cizgi] if isinstance(cizgi, LineString) else list(cizgi.geoms)
 hatlar = [h for h in hatlar if h.length > 0.25]
 out = {'kaynak': 'Natural Earth 10m ulke sinirlarindan kiyi parcalari (FRA Atlantik/Mans, BEL, NLD, DEU ve DNK Kuzey Denizi, NOR); yaklasik', 'atlantikDuvari': [[[round(x, 3), round(y, 3)] for x, y in h.coords] for h in hatlar]}
-json.dump(out, open('Remotion/Public/Videolar/NormandiyaCikarmasi/AtlantikDuvari.json', 'w'), separators=(',', ':'))
+json.dump(out, open('Remotion/Public/Videolar/NormandiyaCikarmasi/AtlantikDuvari.json', 'w', encoding='utf-8'), separators=(',', ':'))
 print('atlantik duvari parca', len(hatlar), 'nokta', sum(len(h.coords) for h in hatlar))

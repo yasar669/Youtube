@@ -37,16 +37,16 @@ with tempfile.TemporaryDirectory() as gecici:
 	ara = Path(gecici) / 'kesit.wav'
 	subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', g.ses, '-af', filtre, '-ac', '2', '-c:a', 'pcm_f32le', str(ara)], check=True)
 	olcum = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(ara), '-af', f'loudnorm=I={g.lufs}:TP={g.tepe}:LRA=11:print_format=json', '-f', 'null', '-'],
-						   capture_output=True, text=True).stderr
+						   capture_output=True, encoding='utf-8', errors='replace').stderr
 	o = json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}', olcum, re.S).group(0))
 	ikinci = subprocess.run(['ffmpeg', '-hide_banner', '-y', '-i', str(ara), '-af',
 							 f"loudnorm=I={g.lufs}:TP={g.tepe}:LRA=11:measured_I={o['input_i']}:measured_TP={o['input_tp']}:measured_LRA={o['input_lra']}:measured_thresh={o['input_thresh']}:offset={o['target_offset']}:linear=true:print_format=json,aresample=48000,apad=whole_dur={g.sure}",
-							 '-t', f'{g.sure}', '-ac', '2', '-c:a', 'pcm_s24le', g.cikti], capture_output=True, text=True)
+							 '-t', f'{g.sure}', '-ac', '2', '-c:a', 'pcm_s24le', g.cikti], capture_output=True, encoding='utf-8', errors='replace')
 	if ikinci.returncode:
 		sys.exit(ikinci.stderr)
 	tur = re.search(r'"normalization_type"\s*:\s*"([^"]+)"', ikinci.stderr)
 	print('olcum:', {k: o[k] for k in ('input_i', 'input_tp', 'input_lra')}, '| normalizasyon:', tur.group(1) if tur else '?')
 
-son = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', g.cikti, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
-sure = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', g.cikti], capture_output=True, text=True).stdout.strip()
+son = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', g.cikti, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, encoding='utf-8', errors='replace').stderr
+sure = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', g.cikti], capture_output=True, encoding='utf-8', errors='replace').stdout.strip()
 print(Path(g.cikti).name, sure, 'sn |', ' '.join(l.strip() for l in son.splitlines() if re.match(r'\s+(I|Peak):', l)))

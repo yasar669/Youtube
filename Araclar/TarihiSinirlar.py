@@ -55,7 +55,7 @@ def duzelt(g):
 
 
 def ohmOku(dosya):
-	veri = json.load(open(dosya))
+	veri = json.load(open(dosya, encoding='utf-8'))
 	iliski = [e for e in veri['elements'] if e['type'] == 'relation'][0]
 	dis, ic = [], []
 	for m in iliski['members']:
@@ -80,7 +80,7 @@ class Kaynaklar:
 	def _hbDosya(self, yil):
 		anahtar = ('hb', yil)
 		if anahtar not in self.onbellek:
-			v = json.load(open(f'{self.hb}/world_{yil}.geojson'))
+			v = json.load(open(f'{self.hb}/world_{yil}.geojson', encoding='utf-8'))
 			ozellik = []
 			for f in v['features']:
 				try:
@@ -238,7 +238,7 @@ def alanKm2(g):
 def kontrolCiz(kartlar, uydu, cikti, panel=520):
 	# Her kart kendi kutusuna (yuzde 18 pay) kirpilmis uydu panelinde, yari saydam dolgu ve beyaz sinirla cizilir
 	from PIL import Image, ImageDraw
-	bilgi = json.load(open(uydu + '.json'))
+	bilgi = json.load(open(uydu + '.json', encoding='utf-8'))
 	taban = Image.open(uydu + '.jpg').convert('RGB')
 	olcek = 2 ** bilgi['zum']
 	renkler = [(220, 40, 40), (40, 110, 230), (240, 190, 40), (40, 200, 110), (230, 230, 230), (190, 70, 210)]
@@ -284,7 +284,7 @@ def ana():
 	ap.add_argument('--uydu')
 	ap.add_argument('--kontrolKartlar', help='virgulle ayrilmis kart kimlikleri (bos: tumu)')
 	a = ap.parse_args()
-	tanim = json.load(open(a.tanim))
+	tanim = json.load(open(a.tanim, encoding='utf-8'))
 	varsayilan = {'tolerans': tanim.get('tolerans', 0.006), 'minAlan': tanim.get('minAlan', 0.004), 'minDelik': tanim.get('minDelik', 0)}
 	kaynak = Kaynaklar(a.ohm, a.hb, a.ne, tanim['kutu'])
 	kartlar = []
@@ -310,7 +310,7 @@ def ana():
 		print(f"{kart['id']:>8}: " + ', '.join(f"{b['id']} ({sum(len(r) for p in b['p'] for r in p)} nokta, {b['alanDerece2']} der2)" for b in bolgeler))
 	json.dump({'birim': 'Web Mercator dunya birimi (0-256)', 'kartlar': kartlar,
 			   'ohmEtiketleri': kaynak.etiketler, 'kaynaklar': tanim.get('kaynaklar', [])},
-			  open(a.cikti, 'w'), ensure_ascii=False, separators=(',', ':'))
+			  open(a.cikti, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 	if a.kontrol and a.uydu:
 		secili = [k for k in kartlar if not a.kontrolKartlar or k['id'] in a.kontrolKartlar.split(',')]
 		kontrolCiz(secili, a.uydu, a.kontrol)

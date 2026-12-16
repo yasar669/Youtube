@@ -16,7 +16,8 @@
 #      bozar. Bu yuzden yuz bolgesinde (kare basina yuz yolundan, yumusak kenarli elips) ESRGAN payi --yuzPay'e iner;
 #      plakadaki yesil kurum logosu (kursu amblemi gibi; renginden bulunur) Lanczos'a yakin kalir. Takim, eller, mikrofon
 #      ve nesneler ESRGAN netliginde kalir. 2026-11-19 olcumu: tam ESRGAN'da gozler yapay, korumali harmanda dogal.
-#   6) Kodlama: ProRes 422 HQ (prores_videotoolbox, donanim), 30 fps sabit kare hizi.
+#   6) Kodlama: ProRes 422 HQ ara format (macOS'ta prores_videotoolbox, diger sistemlerde prores_ks; Ortak/Platform.py),
+#      30 fps sabit kare hizi.
 #   duragan=true plakalar (afis, bayrak gibi hareketsiz nesneler) tek kare PNG'dir: araliktaki karelerin zamansal medyani
 #   (sikistirma gurultusu ortalamayla silinir) ESRGAN ile buyutulur; hareketi Remotion verir.
 #
@@ -29,7 +30,7 @@
 #    "pencere": [[cx, cy, h], ...] (plaka pikseli, kare basina), "yuzGenislik"}
 # Kullanim (numpy ortami):
 #   ~/.local/share/uv/tools/mlx-audio/bin/python -I Araclar/CekimPlakasi.py --video V.mp4 --yuz Yuzler.json \
-#       --plan Plakalar.json --cikti Remotion/Public/Videolar/X/Plaka [--esrgan ~/.local/share/RealEsrgan] \
+#       --plan Plakalar.json --cikti Remotion/Public/Videolar/X/Plaka [--esrgan <RealEsrgan klasoru>] \
 #       [--yalniz C2,C3] [--onizleme] [--kuru]
 #   --onizleme: ESRGAN atlanir (hizli taslak; plaka boyutlari ayni kalir). --kuru: yalnizca bolge ve sure tahmini.
 #   --koru: ESRGAN yeniden calistirilmaz; cikti klasorundeki mevcut ESRGAN plakalarina koruma (asama 5) uygulanir.
@@ -39,19 +40,23 @@ import json
 import math
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'Ortak'))
+from Platform import data_dir, executable, prores_args  # noqa: E402
+
 a = argparse.ArgumentParser()
 a.add_argument('--video', required=True)
 a.add_argument('--yuz', required=True)
 a.add_argument('--plan', required=True)
 a.add_argument('--cikti', required=True)
-a.add_argument('--esrgan', default=str(Path.home() / '.local' / 'share' / 'RealEsrgan'),
-	help='realesrgan-ncnn-vulkan ve models/ iceren klasor (Real-ESRGAN ncnn v0.2.5.0, BSD-3)')
+a.add_argument('--esrgan', default=str(data_dir('RealEsrgan', 'REAL_ESRGAN')),
+	help='realesrgan-ncnn-vulkan ve models/ iceren klasor (Real-ESRGAN ncnn v0.2.5.0, BSD-3; varsayilan ~/.local/share/RealEsrgan, Windows\'ta %%LOCALAPPDATA%%\\RealEsrgan)')
 a.add_argument('--yalniz', default='')
 a.add_argument('--onizleme', action='store_true')
 a.add_argument('--kuru', action='store_true')
@@ -70,10 +75,11 @@ cikti = Path(g.cikti)
 cikti.mkdir(parents=True, exist_ok=True)
 yalniz = set(filter(None, g.yalniz.split(',')))
 OLCEK = 4
+PRORES_PIX, PRORES = prores_args('hq')
 
 
 def calistir(args, **kw):
-	r = subprocess.run(args, capture_output=True, text=True, **kw)
+	r = subprocess.run(args, capture_output=True, encoding='utf-8', errors='replace', **kw)
 	if r.returncode != 0:
 		raise SystemExit(f'{args[0]} basarisiz: {r.stderr[-800:]}')
 	return r.stdout
@@ -159,8 +165,8 @@ def koru(p, bilgi, P, L, hedef):
 		return (m * 255 + 0.5).astype(np.uint8)
 
 	f = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', str(L), '-i', str(P), '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', f'{GW}x{GH}',
-		'-r', str(g.fps), '-i', '-', '-filter_complex', '[0]format=gbrp[l];[1]format=gbrp[p];[2]format=gbrp[m];[l][p][m]maskedmerge,format=p210le',
-		'-c:v', 'prores_videotoolbox', '-profile:v', 'hq', '-r', str(g.fps), str(hedef)], stdin=subprocess.PIPE)
+		'-r', str(g.fps), '-i', '-', '-filter_complex', f'[0]format=gbrp[l];[1]format=gbrp[p];[2]format=gbrp[m];[l][p][m]maskedmerge,format={PRORES_PIX}',
+		*PRORES, '-r', str(g.fps), str(hedef)], stdin=subprocess.PIPE)
 	for i in range(n):
 		f.stdin.write(maske(i).tobytes())
 	f.stdin.close()
@@ -251,7 +257,7 @@ for p in plan['plakalar']:
 			shutil.rmtree(gecici)
 			continue
 		calistir(['ffmpeg', '-v', 'error', '-y', '-ss', f'{bas:.3f}', '-i', g.video, '-vf', f'fps={g.fps},{kirp},hqdn3d=1.5:1.5:3:3,'
-			f'scale={GW}:{GH}:flags=lanczos,format=p210le', '-frames:v', str(n), '-c:v', 'prores_videotoolbox', '-profile:v', 'hq', '-r', str(g.fps),
+			f'scale={GW}:{GH}:flags=lanczos,format={PRORES_PIX}', '-frames:v', str(n), *PRORES, '-r', str(g.fps),
 			str(gecici / 'L.mov')])
 		eski['koruma'] = koru(p, eski, hedef, gecici / 'L.mov', gecici / 'K.mov')
 		shutil.move(str(gecici / 'K.mov'), str(hedef))
@@ -268,7 +274,7 @@ for p in plan['plakalar']:
 			'-frames:v', str(n), '-start_number', '1', str(giris / '%05d.png')])
 	if esrgan:
 		e = Path(g.esrgan)
-		calistir([str(e / 'realesrgan-ncnn-vulkan'), '-i', str(giris), '-o', str(buyuk), '-n', 'realesrgan-x4plus', '-s', '4',
+		calistir([str(executable(e / 'realesrgan-ncnn-vulkan')), '-i', str(giris), '-o', str(buyuk), '-n', 'realesrgan-x4plus', '-s', '4',
 			'-t', '512', '-m', str(e / 'models'), '-f', 'png'])
 	if p.get('duragan'):
 		hedef = cikti / f"{p['ad']}.png"
@@ -280,17 +286,17 @@ for p in plan['plakalar']:
 			calistir(['ffmpeg', '-v', 'error', '-y', '-i', str(giris / '00001.png'), '-vf', f'scale={GW}:{GH}:flags=lanczos', str(hedef)])
 	else:
 		hedef = cikti / f"{p['ad']}.mov"
-		kod = lambda yol: ['-c:v', 'prores_videotoolbox', '-profile:v', 'hq', '-r', str(g.fps), str(yol)]
+		kod = lambda yol: [*PRORES, '-r', str(g.fps), str(yol)]
 		if esrgan:
 			calistir(['ffmpeg', '-v', 'error', '-y', '-framerate', str(g.fps), '-i', str(buyuk / '%05d.png'), '-framerate', str(g.fps),
 				'-i', str(giris / '%05d.png'), '-filter_complex',
 				f"[1]scale={GW}:{GH}:flags=lanczos[b];[0]scale={GW}:{GH}[a];[a][b]blend=all_expr='A*{g.karisim}+B*{1 - g.karisim:.2f}',"
-				f'hqdn3d=0:0:3:3,format=p210le', *kod(gecici / 'P.mov')])
+				f'hqdn3d=0:0:3:3,format={PRORES_PIX}', *kod(gecici / 'P.mov')])
 			calistir(['ffmpeg', '-v', 'error', '-y', '-framerate', str(g.fps), '-i', str(giris / '%05d.png'), '-vf',
-				f'scale={GW}:{GH}:flags=lanczos,format=p210le', *kod(gecici / 'L.mov')])
+				f'scale={GW}:{GH}:flags=lanczos,format={PRORES_PIX}', *kod(gecici / 'L.mov')])
 		else:
 			calistir(['ffmpeg', '-v', 'error', '-y', '-framerate', str(g.fps), '-i', str(giris / '%05d.png'), '-vf',
-				f'scale={GW}:{GH}:flags=lanczos,format=p210le', *kod(hedef)])
+				f'scale={GW}:{GH}:flags=lanczos,format={PRORES_PIX}', *kod(hedef)])
 	bilgi = {'ad': p['ad'], 'bas': bas, 'son': son, 'fps': g.fps, 'kare': kareSayisi, 'bolge': [rx, ry, rw, rh], 'olcek': olcek,
 		'genislik': GW, 'yukseklik': GH, 'esrgan': esrgan, 'yuzGenislik': round(yuzG, 1), 'pencere': pencere}
 	if esrgan and not p.get('duragan'):

@@ -11,8 +11,8 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[4]
 VERI = Path(__file__).resolve().parent
-bag = json.load(open(VERI / 'Bagimsizlik.json'))
-bay = json.load(open(VERI / 'Bayraklar.json'))
+bag = json.load(open(VERI / 'Bagimsizlik.json', encoding='utf-8'))
+bay = json.load(open(VERI / 'Bayraklar.json', encoding='utf-8'))
 
 def tarih(t):
 	if t is None:
@@ -145,7 +145,7 @@ for bolge, guc in [('AV-FRA-REU', 'FRA'), ('AV-FRA-MYT', 'FRA'), ('AV-ESP-KAN', 
 
 # 1914 ve 1880 kartlari: bolge kimligindeki gucle doldurulur; bagimsiz Afrika devletleri kendi bayraklariyla
 kart1914 = {}
-sinir = json.load(open(KOK / 'Remotion/Public/Videolar/AfrikaBagimsizligi/Sinirlar.json'))
+sinir = json.load(open(KOK / 'Remotion/Public/Videolar/AfrikaBagimsizligi/Sinirlar.json', encoding='utf-8'))
 for k in sinir['kartlar']:
 	if k['id'] == 'Y1914':
 		for b in k['bolgeler']:
@@ -216,6 +216,6 @@ if eksik:
 	print('UYARI eksik bayrak:', len(eksik))
 cikti = {'bolgeler': d, 'kart1914': kart1914, 'kart1880': kart1880, 'sayac': sayac}
 yol = KOK / 'Remotion/Public/Videolar/AfrikaBagimsizligi/Durumlar.json'
-json.dump(cikti, open(yol, 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(cikti, open(yol, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 toplam = lambda gun: sum(v for t, v in sayac if t <= gun)
 print('bolge', len(d), '| 1950 sonu', toplam('1950-12-31'), '| 1960 sonu', toplam('1960-12-31'), '| 1980 sonu', toplam('1980-12-31'), '| 2011 sonu', toplam('2011-12-31'))

@@ -133,6 +133,6 @@ if __name__ == '__main__':
 		**ORTAK,
 		'kartlar': KARTLAR_DUNYA,
 	}
-	(burasi / 'Kartlar.json').write_text(json.dumps(avrupa, ensure_ascii=False, indent=1))
-	(burasi / 'KartlarDunya.json').write_text(json.dumps(dunya, ensure_ascii=False, indent=1))
+	(burasi / 'Kartlar.json').write_text(json.dumps(avrupa, ensure_ascii=False, indent=1), encoding='utf-8')
+	(burasi / 'KartlarDunya.json').write_text(json.dumps(dunya, ensure_ascii=False, indent=1), encoding='utf-8')
 	print('Kartlar.json ve KartlarDunya.json yazildi')

@@ -49,5 +49,5 @@ if __name__ == '__main__':
 		],
 		'kartlar': KARTLAR,
 	}
-	(burasi / 'Kartlar.json').write_text(json.dumps(tanim, ensure_ascii=False, indent=1))
+	(burasi / 'Kartlar.json').write_text(json.dumps(tanim, ensure_ascii=False, indent=1), encoding='utf-8')
 	print('Kartlar.json yazildi')

@@ -76,6 +76,6 @@ for i, (bolum, bas, en, tr) in enumerate(S):
 	zaman['sahneler'].append({'id': sid, 'bas': round(bas, 3), 'cumleler': [{'metin': en, 'bas': round(bas, 3), 'son': round(son, 3)}], 'son': round(son, 3)})
 
 k = Path(__file__).parent
-(k / 'EkranYazilari.json').write_text(json.dumps(yazilar, ensure_ascii=False, indent=1))
-(k / 'EkranZamanlama.json').write_text(json.dumps(zaman, ensure_ascii=False, indent=1))
+(k / 'EkranYazilari.json').write_text(json.dumps(yazilar, ensure_ascii=False, indent=1), encoding='utf-8')
+(k / 'EkranZamanlama.json').write_text(json.dumps(zaman, ensure_ascii=False, indent=1), encoding='utf-8')
 print(len(S), 'ekran yazisi, sure', SURE)

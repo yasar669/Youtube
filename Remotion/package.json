@@ -12,6 +12,7 @@
     "olc": "node Uretim.mjs olc",
     "kare": "node Uretim.mjs kare",
     "kapak": "node Uretim.mjs kapak",
+    "kodlayici": "node Uretim.mjs kodlayici",
     "yardim": "node Uretim.mjs yardim"
   },
   "dependencies": {

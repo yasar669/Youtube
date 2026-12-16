@@ -96,7 +96,7 @@ def konusmaSuresi(x: np.ndarray, sr: int) -> float:
 
 
 olcumYolu = cikti / 'Olcumler.json'
-olcumler = json.loads(olcumYolu.read_text()) if olcumYolu.exists() else {}
+olcumler = json.loads(olcumYolu.read_text(encoding='utf-8')) if olcumYolu.exists() else {}
 kelime = len(t['metin'].split())
 
 for modelAd in MODELLER:
@@ -137,6 +137,6 @@ for x in adaylar:
 		'konusmaSuresiSn': round(konusma, 2),
 		**perdeOlc(ses, sr),
 	}
-olcumYolu.write_text(json.dumps(olcumler, indent=1, ensure_ascii=False))
+olcumYolu.write_text(json.dumps(olcumler, indent=1, ensure_ascii=False), encoding='utf-8')
 for k, v in sorted(olcumler.items()):
 	print(k, v)
