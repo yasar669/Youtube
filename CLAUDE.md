@@ -4,7 +4,7 @@ Konu dizini: Genel 1, 2, 5, 16, 27 | Teknik 3, 6, 8, 19, 20 | İçerik 4, 9, 10,
 
 Kural 1= Bu repoda emoji asla kullanılmaz: yapay zeka sohbetlerinde, repodaki klasör adlarında, dosyalardaki yazılarda ve kodlarda hiçbir şekilde emoji bulunmaz. Yazılar gerektiği resmiyette ve kalitede olur.
 
-Kural 2= Bu repoda yapay zeka ajanları her zaman, düşünme adımları da dahil olmak üzere, Türkçe düşünür ve Türkçe konuşur.
+Kural 2= Bu repoda yapay zeka ajanları her zaman, düşünme adımları da dahil olmak üzere, Türkçe düşünür ve Türkçe konuşur. Bu kural kod için geçerli değildir: kod, yabancı geliştiricilerin de anlayabileceği şekilde İngilizce yazılır.
 
 Kural 3= Bu repo bir edit yapma reposudur; yapay zeka burada bol bol edit yapar ve işi üç katmanlı bir araç zinciriyle yürütür. Temel katman FFmpeg'dir: kesme, birleştirme, renk, ses montajı ve nihai kodlama burada yapılır ve araç en ince detaylarına kadar bilinerek profesyonel şekilde kullanılır. Orta katman Remotion'dır: 3 boyut veya fotogerçekçilik gerektirmeyen tüm 2 boyutlu grafikler, tasarımlar ve gösterimler (kinetik tipografi, harita animasyonları, zaman çizelgeleri, istatistik kartları, altyazı, overlay, geçiş) ile video kapakları, kanal kapak görseli (banner), profil fotoğrafı ve filigran gibi tek kare tasarımlar Remotion ile yapılır. Üst katman Blender'dır: yalnızca 3 boyutlu ve fotogerçekçi işler Blender'a devredilir; Remotion ile yapılabilecek bir iş Blender'a taşınmaz. Remotion ve Blender çıktıları ara format (ProRes 4444 veya PNG sekansı) olarak alınır ve nihai kodlama FFmpeg ile yapılır; Remotion'dan doğrudan MP4 alınacaksa `--hardware-acceleration=required` kullanılır. Hiçbir katmanda yapılan iş Kural 6'ya aykırı olamaz.
 
