@@ -1,7 +1,7 @@
 {
-  "name": "yasar-nigiz-remotion",
+  "name": "video-uretim-hatti-remotion",
   "private": true,
-  "description": "Kanalin ortak Remotion altyapisi: kimlik tasarimlari, video grafikleri ve parametreli ortak bilesenler",
+  "description": "Ortak Remotion altyapisi: video grafikleri, kimlik tasarimlari ve parametreli ortak bilesenler",
   "scripts": {
     "studio": "remotion studio",
     "still": "remotion still",

@@ -1,7 +1,7 @@
 {
-  "name": "yasar-nigiz-youtube",
+  "name": "video-uretim-hatti",
   "private": true,
-  "description": "Kanalin uretim komutlari. Isi Remotion/Uretim.mjs yapar; ayrintilar: npm run yardim",
+  "description": "Uretim komutlari. Isi Remotion/Uretim.mjs yapar; ayrintilar: npm run yardim",
   "scripts": {
     "studio": "npm --prefix Remotion run studio",
     "render": "node Remotion/Uretim.mjs render",

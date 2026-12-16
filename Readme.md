@@ -1,13 +1,13 @@
-# Yasar Nigiz Video Üretim Hattı
+# Animasyonlu Video Üretim Hattı
 
-Animasyonlu tarih anlatan Yasar Nigiz YouTube kanalının videolarını üreten araç zinciri. Seslendirme, harita, zaman çizelgesi ve veri grafikleriyle iki formatta video üretir: Shorts (9:16, 1080x1920) ve uzun video (16:9, 1920x1080).
+Seslendirmeli, harita ve veri grafikleriyle desteklenen 2 boyutlu animasyon videoları üretmek için açık kaynak bir araç zinciri. İki formatta çıktı verir: dikey kısa video (9:16, 1080x1920) ve yatay uzun video (16:9, 1920x1080). Harita, bayrak, zaman çizelgesi ve arşiv sesi araçları özellikle tarih anlatımı için uygundur.
 
 ## Mimari
 
 | Katman | Görev |
 | --- | --- |
 | FFmpeg | Kesme, birleştirme, renk, ses montajı ve nihai kodlama (VideoToolbox donanım hızlandırması) |
-| Remotion | 2 boyutlu tüm grafikler: kinetik tipografi, harita animasyonları, altyazı, kapak ve kanal görselleri |
+| Remotion | 2 boyutlu tüm grafikler: kinetik tipografi, harita animasyonları, altyazı, kapak ve kimlik görselleri |
 | Blender | Yalnızca 3 boyutlu ve fotogerçekçi işler |
 
 Tekrar eden altyapı (altyazı, ses zinciri, harita, bayrak dolgusu, kodlama ayarları) tek bir ortak yerde ve parametreli olarak tutulur. Her video bu altyapıyı içe aktarır ve üzerine kendi tasarımını kurar.
@@ -18,7 +18,8 @@ Tekrar eden altyapı (altyazı, ses zinciri, harita, bayrak dolgusu, kodlama aya
 Araclar/                   Python, Swift ve shell araçları: seslendirme, ses temizleme, harita verisi, kare denetimi
 Remotion/Uretim.mjs        Üretim hattı: render, birleştirme, ölçüm, kontrol karesi ve kapak
 Remotion/Kaynak/Ortak/     Ortak ve parametreli Remotion bileşenleri: harita, bayrak, altyazı, filigran
-Remotion/Kaynak/Videolar/  Her videonun sahneleri, planı ve metni
+Remotion/Kaynak/Kimlik/    Kimlik tasarımları: profil resmi ve çizgi karakter
+Remotion/Kaynak/Videolar/  Bu hatla üretilmiş videoların sahneleri, planı ve metni
 Videolar/Shorts|Uzun/      Videoya özel betikler: ekran yazıları, kart tanımları, ses karışımı
 CLAUDE.md                  Üretim kuralları
 ```
@@ -59,7 +60,7 @@ python3 -I Araclar/KareAtlama.py <video.mp4>      # teslim öncesi kare atlama v
 
 ## Repoda olmayanlar
 
-Repo yalnızca kodu içerir. Video, ses, görsel, uydu mozaikleri, model ağırlıkları ve render çıktıları `.gitignore` izin listesiyle dışarıda tutulur; bu nedenle kanal videoları repodan doğrudan render edilemez. Ortak bileşenler ve araçlar kendi medyanızla kullanılabilir.
+Repo yalnızca kodu içerir. Video, ses, görsel, uydu mozaikleri, model ağırlıkları ve render çıktıları `.gitignore` izin listesiyle dışarıda tutulur; bu nedenle repodaki videolar doğrudan render edilemez. Ortak bileşenler ve araçlar kendi medyanızla kullanılabilir.
 
 ## Katkı
 
@@ -67,6 +68,6 @@ Katkıdan önce `CLAUDE.md` okunmalıdır. Temel kurallar: dosya ve klasör adla
 
 ## Lisans
 
-Kod [MIT](License) lisansıyla yayınlanır. Lisans yalnızca kodu kapsar: kanal adı, "YASAR NIGIZ" filigranı, kanal sahibinin çizgi karakteri ve yayınlanmış videolar kanal kimliğidir ve bu lisansla kullanıma açılmaz.
+Kod [MIT](License) lisansıyla yayınlanır. Lisans yalnızca kodu kapsar: repodaki videoların yayınlandığı Yasar Nigiz kanalının adı, filigranı (`Remotion/Kaynak/Ortak/Video/Filigran.tsx`), çizgi karakteri (`Remotion/Kaynak/Kimlik/`) ve yayınlanmış videoları bu lisansla kullanıma açılmaz. Kendi projenizde bunları kendi kimliğinizle değiştirin.
 
 Remotion kendi lisansına tabidir: bireyler ve en fazla 3 çalışanı olan şirketler ücretsiz kullanabilir, daha büyük şirketlerin [şirket lisansı](https://www.remotion.pro/license) alması gerekir.
