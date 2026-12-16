@@ -5,7 +5,7 @@
 # envelope drives the speaking bounce; the duration drives the bubble timing, so the script never holds hand-typed times.
 # The voice is temporary for long videos until the owner's own AI voice is ready (Rule 20).
 # Usage:
-#   ~/.local/share/uv/tools/mlx-audio/bin/python Araclar/CountryballVoices.py <Script.ts> <PublicFolder> <WorkFolder>
+#   python Araclar/CountryballVoices.py <Script.ts> <PublicFolder> <WorkFolder>
 #       [--pitch fr=1.5,de=-2.5] [--spelling Nein=Nine,Ja=Yah]
 #   PublicFolder: Remotion/Public/Videolar/<Video> (Lines/ and Lines.json are written there)
 #   WorkFolder:   Videolar/<Format>/<Video>/Ses/Lines (Seslendir.py output and cache)

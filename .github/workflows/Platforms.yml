@@ -1,7 +1,8 @@
 # Platforms: runs the pipeline and tool checks on macOS, Windows and Linux on every push (README: Gereksinimler).
 # CI machines have no GPU, so the hardware H.264 step runs only where an encoder is found; elsewhere the pipeline must stop
 # with its documented message. Everything else runs fully: Remotion render, the ProRes intermediate and its BT.709
-# colours, the audio, image and frame-scan tools, in folders named with Turkish letters.
+# colours, the audio, image and frame-scan tools, in folders named with Turkish letters. The speech job runs the speech
+# tools on the PyTorch backend (Kokoro, then Whisper) on the CPU; its model weights stay in the Actions cache.
 name: Platforms
 
 on:
@@ -54,3 +55,46 @@ jobs:
 
       - name: Pipeline tests
         run: node Tests/PipelineTests.mjs
+
+  speech:
+    name: speech ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      SPEECH_BACKEND: torch
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: FFmpeg
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q ffmpeg ;;
+            macOS) brew install ffmpeg ;;
+            Windows) choco install ffmpeg -y --no-progress ;;
+          esac
+
+      - name: Python packages
+        shell: bash
+        run: |
+          # the CPU build of PyTorch on Linux and Windows (the default wheel there carries CUDA, several GB)
+          if [ "$RUNNER_OS" = macOS ]; then python -m pip install torch; else python -m pip install torch --index-url https://download.pytorch.org/whl/cpu; fi
+          python -m pip install numpy kokoro faster-whisper num2words
+          python -m spacy download en_core_web_sm
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: speech-models-v1
+
+      - name: Speech tests
+        run: python Tests/SpeechTests.py

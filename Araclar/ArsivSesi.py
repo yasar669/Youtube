@@ -10,7 +10,7 @@
 #
 # Asamalar:
 #   1) On temizlik (FFmpeg): ugultu ve harmoniklerine dar notch, yuksek geciren, tik/citirti temizligi (adeclick).
-#   2) DeepFilterNet v3 (MLX, 48 kHz; mlx-community/DeepFilterNet-mlx, MIT/Apache-2.0) -> "temiz" kopya.
+#   2) DeepFilterNet v3 (48 kHz, MIT/Apache-2.0; Mac'te MLX, diger sistemlerde deep-filter programi: Ortak/LocalModels.py) -> "temiz" kopya.
 #   3) Hafif klasik gurultu azaltma (afftdn) -> "dogal" kopya.
 #   4) Konusma etkinligi temiz kopyanin zarfindan (5 ms, esik tepe -38 dB, atak 8 ms, birakma 220 ms):
 #      cikis = (1 - w*d) * temiz + w*d * dogal   (w: konusma etkinligi 0-1, d: --dogallik)
@@ -30,8 +30,8 @@
 #   unsuzleri korur (Whisper benzerligi 0.78, ham kayitla ayni; tam DFN 0.36). Ardindan netlik EQ (SE_EQ) ve --ustKes ile
 #   kaydin kesik bandinin ustu (yalnizca hisirti olan 5.6 kHz ustu) sifir fazli kesilir: konusmadaki 6-12 kHz hisirti
 #   -30 dB'den -106 dB'ye iner. --superCozunurluk hisirtiyi geri getirdigi icin bu kipte kullanilmaz.
-# Kullanim (mlx-audio ortami; parselmouth bu ortama kuruludur):
-#   ~/.local/share/uv/tools/mlx-audio/bin/python -I Araclar/ArsivSesi.py giris.wav cikis.wav \
+# Usage (the model environment with praat-parselmouth; Ortak/LocalModels.py):
+#   python -I Araclar/ArsivSesi.py giris.wav cikis.wav \
 #       [--ugultu 49.4] [--yarimTon -1] [--lufs -11 | --kazanc 3.2] [--temizleyici se|dfn] [--dogallik 1.0] [--ustKes 5600]
 #       [--salon 0.12 --salonRT 1.1 --salonKoyu 2500] [--superCozunurluk]
 # Koyu salon (dusuk --salonKoyu) konusmadaki kalan hafif hisirtiyi orter ve sese kursu/salon derinligi verir; parlak
@@ -46,6 +46,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'Ortak'))
+from LocalModels import denoise  # noqa: E402
 from Platform import data_dir, venv_python  # noqa: E402
 
 SR = 48000
@@ -198,9 +199,7 @@ def ana():
 		if g.temizleyici == 'se':
 			subprocess.run([str(SR_PY), '-I', '-c', SE_KOD, str(d / 'on.wav'), str(d / 'temiz.wav')], check=True, capture_output=True)
 		else:
-			from mlx_audio.sts.models.deepfilternet import DeepFilterNetModel
-
-			DeepFilterNetModel.from_pretrained().enhance_file(str(d / 'on.wav'), str(d / 'temiz.wav'))
+			denoise(d / 'on.wav', d / 'temiz.wav')
 		dogallik = g.dogallik if g.dogallik is not None else (0.0 if g.temizleyici == 'se' else 1.0)
 		ffmpeg('-i', str(d / 'on.wav'), '-af', 'afftdn=nr=10:nf=-42:tn=1', '-c:a', 'pcm_f32le', str(d / 'dogal.wav'))
 		temiz, dogal = oku(d / 'temiz.wav'), oku(d / 'dogal.wav')

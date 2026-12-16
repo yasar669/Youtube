@@ -3,12 +3,12 @@
 # farkli tohumlarla denenir, secilen aday daha sonra sabit referans olarak saklanir ve tum anlatimlar o referanstan
 # klonlanir (Kural 4: gercek bir kisinin sesi taklit edilmez; referans tamamen tariften uretilmis bir sestir).
 #
-# Modeller (Apache 2.0, mlx-audio ile Mac uzerinde, yerel):
+# Modeller (Apache 2.0, yerel; Mac'te MLX, diger sistemlerde PyTorch: Ortak/LocalModels.py):
 #   qwen  : mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16 (24 kHz)
 #   voxcpm: mlx-community/VoxCPM2-bf16, tasarim kipi (48 kHz)
 #
 # Kullanim:
-#   ~/.local/share/uv/tools/mlx-audio/bin/python -I Araclar/SesTasarla.py <tanim.json> <cikti_klasoru> [--yalniz A01,A02]
+#   python -I Araclar/SesTasarla.py <tanim.json> <cikti_klasoru> [--yalniz A01,A02]   (Python of the model environment)
 # tanim.json:
 #   {"metin": "Okunacak deneme metni",
 #    "tarifler": {"Ingiliz": "Dogal dilde ses tarifi ..."},
@@ -16,12 +16,15 @@
 # Cikti: <id>.wav (ham model ciktisi), Olcumler.json (sure, ortalama perde, konusma hizi). Mevcut aday yeniden uretilmez.
 import argparse
 import json
+import sys
 import time
 import wave
 from pathlib import Path
 
-import mlx.core as mx
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'Ortak'))
+from LocalModels import QwenTTS, VoxCPM, free, seed  # noqa: E402
 
 MODELLER = {
 	'qwen': 'mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16',
@@ -103,24 +106,19 @@ for modelAd in MODELLER:
 	isler = [x for x in adaylar if x['model'] == modelAd and not (cikti / f"{x['id']}.wav").exists()]
 	if not isler:
 		continue
-	from mlx_audio.tts.utils import load_model
-
-	model = load_model(MODELLER[modelAd])
+	model = QwenTTS(MODELLER[modelAd]) if modelAd == 'qwen' else VoxCPM(MODELLER[modelAd])
 	for x in isler:
 		tarif = t['tarifler'][x['tarif']]
-		mx.random.seed(x.get('tohum', 0))
-		np.random.seed(x.get('tohum', 0))
+		seed(x.get('tohum', 0))
 		bas = time.time()
 		if modelAd == 'qwen':
-			sonuclar = list(model.generate_voice_design(text=t['metin'], instruct=tarif, language='English', temperature=x.get('sicaklik')))
+			ses, sr = model.design(t['metin'], tarif, language='English', temperature=x.get('sicaklik'))
 		else:
-			sonuclar = list(model.generate(text=t['metin'], instruct=tarif, inference_timesteps=x.get('adim', 10), cfg_value=x.get('cfg', 2.0)))
-		ses = np.concatenate([np.array(s.audio, dtype=np.float32) for s in sonuclar])
-		sr = sonuclar[0].sample_rate
+			ses, sr = model.design(t['metin'], tarif, steps=x.get('adim', 10), cfg=x.get('cfg', 2.0)), model.sample_rate
 		wavYaz(cikti / f"{x['id']}.wav", ses, sr)
 		print(f"{x['id']}: {len(ses) / sr:.1f} sn ses, {time.time() - bas:.0f} sn surede", flush=True)
 	del model
-	mx.clear_cache()
+	free()
 
 for x in adaylar:
 	yol = cikti / f"{x['id']}.wav"

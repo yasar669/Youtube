@@ -4,7 +4,7 @@
 # Whisper kelime zamanlariyla bulur ve yeni seste ayni kelimenin zamanina tasir. Kelimenin bulunamadigi veya ofsetin
 # cumle sonunu astigi durumda cumle suresine orantili olcekler.
 # Kullanim:
-#   ~/.local/share/uv/tools/mlx-audio/bin/python -I Araclar/OfsetTasi.py --whisper <model> \
+#   python -I Araclar/OfsetTasi.py --whisper <model> \   (model environment; Ortak/LocalModels.py)
 #       --eski <eski_Zamanlama.json> <eski_Anlatim.wav> --yeni <Zamanlama.json> <Anlatim.wav> \
 #       [--esik 1.0] [--uygula] <kaynak.tsx/ts> [...]
 # --uygula olmadan yalnizca tabloyu yazar; --uygula ile kaynak dosyalardaki sayilari degistirir.
@@ -12,10 +12,14 @@ import argparse
 import difflib
 import json
 import re
+import sys
 import wave
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'Ortak'))
+from LocalModels import Whisper  # noqa: E402
 
 a = argparse.ArgumentParser()
 a.add_argument('--whisper', required=True)
@@ -47,9 +51,7 @@ for k in g.kaynaklar:
 		if ofs >= g.esik and eskiZ.get(sid, {}).get('cumleler'):
 			olaylar[(sid, n, m.group(3))] = ofs
 
-from mlx_audio.stt.utils import load_model  # noqa: E402
-
-wm = load_model(g.whisper)
+wm = Whisper(g.whisper)
 gecici = Path(g.yeni[1]).parent / '_ofset.wav'
 onbellek = {}
 
@@ -65,7 +67,7 @@ def kelimeler(z, x, sr, sid, n, etiket):
 		w.setsampwidth(2)
 		w.setframerate(sr)
 		w.writeframes((parca * 32767).astype('<i2').tobytes())
-	r = wm.generate(str(gecici), language='en', word_timestamps=True)
+	r = wm.transcribe(gecici, language='en', word_timestamps=True)
 	liste = [(re.sub(r'[^a-z0-9]', '', k['word'].lower()), float(k['start'])) for s in r.segments for k in s.get('words', [])]
 	onbellek[anahtar] = (liste, c['son'] - c['bas'])
 	return onbellek[anahtar]

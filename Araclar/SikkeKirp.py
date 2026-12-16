@@ -2,7 +2,7 @@
 #  --elips: alfa maskesine moment yontemiyle elips oturtup disini atar (muze vitrin tirnaklari ve kenardaki
 #           kumas yansimasi gider); --daralt ile elips kucultulur (oran).
 #  --kenar: alfa maskesini piksel cinsinden iceri ceker (renkli sacak temizligi).
-# Kullanim: ~/.local/share/uv/tools/mflux/bin/python Araclar/SikkeKirp.py <girdi.png> <cikti.png> [--elips] [--daralt 0.96] [--kenar 2] [--bosluk 12]
+# Kullanim: python Araclar/SikkeKirp.py <girdi.png> <cikti.png> [--elips] [--daralt 0.96] [--kenar 2] [--bosluk 12]
 import argparse
 
 import numpy as np

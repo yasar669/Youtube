@@ -1,10 +1,12 @@
-# KarikaturYerel: Mac uzerinde calisan acik kaynak goruntu modeliyle (FLUX.2 klein 4B, Apache 2.0,
-# mflux/MLX) bir portre fotografindan karikatur uretir; fotograf bilgisayardan disari cikmaz.
+# KarikaturYerel: yerel calisan acik kaynak goruntu modeliyle (FLUX.2 klein 4B, Apache 2.0; Mac'te mflux/MLX, diger
+# sistemlerde diffusers/PyTorch: Ortak/LocalModels.py) bir portre fotografindan karikatur uretir; fotograf bilgisayardan
+# disari cikmaz.
 # Model bir kez yuklenir, istem dosyasindaki her istem icin verilen tohumlarla gorsel uretilir.
 #
-# Kurulum (bir kez): pip3 install --user uv && ~/Library/Python/3.9/bin/uv tool install "mflux==0.24.0" --python 3.12
-# Kullanim:
-#   ~/.local/share/uv/tools/mflux/bin/python Araclar/KarikaturYerel.py <girdi.png> <cikti_klasoru> <istemler.json>
+# Setup (once): macOS on Apple Silicon: uv tool install "mflux==0.24.0" --python 3.12; other systems, Python 3.12:
+#   pip install torch diffusers transformers accelerate pillow (NVIDIA card with about 13 GB of memory recommended)
+# Kullanim (with the Python of that environment):
+#   python Araclar/KarikaturYerel.py <girdi.png> <cikti_klasoru> <istemler.json>
 #       [--tohumlar 1 2 3 4] [--adim 4] [--niceleme 8] [--boyut 1024] [--yukseklik 1280]
 #   --yukseklik verilirse tam gorsel duzenleme --boyut x --yukseklik uretir (dikey/yatay portre); verilmezse karedir.
 # istemler.json: {"UcBoyut": "Transform this man into ...", "IkiBoyut": "..."}
@@ -16,11 +18,14 @@
 # Cikti: <cikti_klasoru>/<IstemAdi><tohum>.png (bolge duzenlemede ara dosyalar <IstemAdi>Bolge*.png)
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
-from mflux.models.flux2.variants import Flux2KleinEdit
 from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Ortak"))
+from LocalModels import FluxEdit  # noqa: E402
 
 
 def bolgeyiDuzenle(model, deger, girdi, tohum, onek, a):
@@ -30,16 +35,8 @@ def bolgeyiDuzenle(model, deger, girdi, tohum, onek, a):
     hedefH = max(16, round(a.boyut * h / g / 16) * 16)
     kirpimYolu = f"{onek}.png"
     kaynak.crop((x, y, x + g, y + h)).resize((hedefG, hedefH), Image.LANCZOS).save(kirpimYolu)
-    sonuc = model.generate_image(
-        seed=tohum,
-        prompt=deger["istem"],
-        num_inference_steps=a.adim,
-        width=hedefG,
-        height=hedefH,
-        image_paths=[kirpimYolu],
-    )
     araYol = f"{onek}{tohum}.png"
-    sonuc.save(araYol)
+    model.edit(deger["istem"], kirpimYolu, tohum, a.adim, hedefG, hedefH, araYol)
     yeni = Image.open(araYol).convert("RGB").resize((g, h), Image.LANCZOS)
 
     yumusaklik = deger.get("yumusaklik", 6)
@@ -71,7 +68,7 @@ cikti = Path(a.cikti)
 cikti.mkdir(parents=True, exist_ok=True)
 
 baslangic = time.time()
-model = Flux2KleinEdit(quantize=a.niceleme)
+model = FluxEdit(quantize=a.niceleme)
 print(f"Model yuklendi: {time.time() - baslangic:.0f} sn", flush=True)
 
 for ad, deger in istemler.items():
@@ -84,13 +81,5 @@ for ad, deger in istemler.items():
         if "bolge" in deger:
             bolgeyiDuzenle(model, deger, girdi, tohum, str(cikti / f"{ad}Bolge"), a).save(yol)
         else:
-            sonuc = model.generate_image(
-                seed=tohum,
-                prompt=istem,
-                num_inference_steps=a.adim,
-                width=a.boyut,
-                height=a.yukseklik or a.boyut,
-                image_paths=[girdi],
-            )
-            sonuc.save(str(yol))
+            model.edit(istem, girdi, tohum, a.adim, a.boyut, a.yukseklik or a.boyut, yol)
         print(f"Yazildi: {yol} ({time.time() - t:.0f} sn)", flush=True)

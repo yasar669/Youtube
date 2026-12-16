@@ -5,7 +5,7 @@
 # icin tum kareye ayni seviyede ince gren eklenir.
 #
 # Kullanim (depo kokunden):
-#   ~/.local/share/uv/tools/mflux/bin/python -I Araclar/PortreZemin.py <girdi> <saydam.png> <cikti_oneki>
+#   python -I Araclar/PortreZemin.py <girdi> <saydam.png> <cikti_oneki>
 #       [--kirp x y g h] [--boyut G Y] [--zemin "#c6c3be"] [--kenarZemin "#9d9a96"] [--merkez 0.5 0.32]
 #       [--daralt 0.6] [--gecis 0.8] [--rehber 4] [--eps 1e-3] [--temizle 0] [--keskin 0.35] [--gren 0.008] [--jpeg]
 # --kirp: girdi pikseli (sol, ust, genislik, yukseklik). --merkez: gradyanin isik merkezi (0-1 oran).

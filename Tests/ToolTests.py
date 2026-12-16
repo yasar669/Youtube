@@ -3,12 +3,15 @@
 #   source    every tracked Python file compiles; every text read / write names its encoding (Windows would use the
 #             locale code page and break Turkish text); no subprocess decodes output with the locale either
 #   platform  Araclar/Ortak/Platform.py paths per system and a working ProRes intermediate encoder
+#   models    Araclar/Ortak/LocalModels.py maps every MLX model id named in the repo to its PyTorch weights (no model is
+#             loaded; Tests/SpeechTests.py runs the models themselves)
 #   tools     SesKarisimi, ProfilOnizleme, KareAtlama and ScriptRepetition run end to end in a folder whose name has
 #             Turkish letters and a space, as video folders do
 # Usage: python Tests/ToolTests.py   (Windows: set PYTHONUTF8=1, see README)
 import ast
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +22,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 TOOLS = REPO / 'Araclar'
 sys.path.insert(0, str(TOOLS / 'Ortak'))
+import LocalModels  # noqa: E402
 import Platform  # noqa: E402
 
 
@@ -102,6 +106,44 @@ class PlatformTests(unittest.TestCase):
             ffmpeg('-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=30:duration=0.5', '-vf', f'format={pixel}', *codec, out)
             stream = probe(out, 'stream=codec_name,profile')['streams'][0]
         self.assertEqual((stream['codec_name'], stream['profile']), ('prores', 'HQ'))
+
+
+class LocalModelTests(unittest.TestCase):
+    def test_every_repo_model_has_torch_weights(self):
+        named = set()
+        for path in tracked_python():
+            if path.parent.name != 'Tests' and path.name != 'LocalModels.py':  # the tools, not the mapping or these tests
+                named.update(re.findall(r'mlx-community/[A-Za-z0-9._-]+', path.read_text(encoding='utf-8')))
+        named.discard('mlx-community/DeepFilterNet-mlx')  # denoise() runs deep-filter off MLX
+        self.assertTrue(named, 'no MLX model ids found')
+        for model in sorted(named):
+            with self.subTest(model=model):
+                if 'whisper' in model:
+                    LocalModels.whisper_name(model)
+                else:
+                    self.assertNotEqual(LocalModels.torch_id(model), model)
+
+    def test_names(self):
+        self.assertEqual(LocalModels.whisper_name('mlx-community/whisper-large-v3-turbo-q4'), 'large-v3-turbo')
+        self.assertEqual(LocalModels.whisper_name('mlx-community/whisper-large-v3-mlx'), 'large-v3')
+        self.assertEqual(LocalModels.whisper_name('tiny.en'), 'tiny.en')
+        self.assertEqual(LocalModels.torch_id('openbmb/VoxCPM2'), 'openbmb/VoxCPM2')
+        for bad in (lambda: LocalModels.whisper_name('mlx-community/whisper-huge'), lambda: LocalModels.torch_id('mlx-community/Unknown-bf16')):
+            with self.assertRaises(SystemExit):
+                bad()
+
+    def test_backend_override(self):
+        old = os.environ.get('SPEECH_BACKEND')
+        try:
+            os.environ['SPEECH_BACKEND'] = 'torch'
+            self.assertEqual(LocalModels.backend(), 'torch')
+            os.environ['SPEECH_BACKEND'] = 'cuda'
+            with self.assertRaises(SystemExit):
+                LocalModels.backend()
+        finally:
+            os.environ.pop('SPEECH_BACKEND', None)
+            if old is not None:
+                os.environ['SPEECH_BACKEND'] = old
 
 
 class ToolRunTests(unittest.TestCase):

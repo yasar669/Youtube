@@ -17,6 +17,7 @@ Tekrar eden altyapı (altyazı, ses zinciri, harita, bayrak dolgusu, kodlama aya
 ```
 Araclar/                   Python ve Swift araçları: seslendirme, ses temizleme, harita verisi, kare denetimi
 Araclar/Ortak/Platform.py  Python araçlarının sistemler arası farkları: ProRes kodlayıcısı, ortam ve veri klasörleri
+Araclar/Ortak/LocalModels.py  Seslendirme, Whisper, gürültü temizleme ve görüntü modelleri: Mac'te MLX, her sistemde PyTorch
 Remotion/Uretim.mjs        Üretim hattı: render, birleştirme, ölçüm, kontrol karesi ve kapak
 Remotion/Platform.mjs      Üretim hattının sistemler arası farkları: donanım kodlayıcısı seçimi ve denemesi
 Remotion/Kaynak/Ortak/     Ortak ve parametreli Remotion bileşenleri: harita, bayrak, altyazı, filigran
@@ -46,12 +47,20 @@ Video kodlaması her zaman donanımla yapılır; yazılımsal `libx264` kullanı
 
 macOS'ta Remotion videoyu doğrudan VideoToolbox ile kodlar. Windows ve Linux'ta Remotion önce ProRes 4444 ara dosyası üretir, FFmpeg onu sistemin donanım kodlayıcısıyla H.264'e çevirir ve ara dosyayı siler. Bu ara dosya için çıktı klasöründe geçici yer gerekir (1080p'de dakikası yaklaşık 2,5 GB). İki yol da renkleri BT.709 standardıyla kodlar ve etiketler. Donanım kodlayıcısı bulunamazsa render başlamadan, neyin denendiğini söyleyen bir hatayla durur. Belirli bir kodlayıcıyı zorlamak için `VIDEO_ENCODER` (örneğin `h264_qsv`) kullanılır.
 
-Şimdilik yalnızca macOS ve Apple Silicon'da çalışan araçlar:
+### Seslendirme ve konuşma modelleri
 
-- Seslendirme ve Whisper denetimi (`mlx-audio`)
-- Swift Vision görüntü araçları (`Derle.sh`, Xcode Command Line Tools ile)
+Seslendirme (VoxCPM2, Kokoro, Qwen3-TTS), Whisper denetimi, gürültü temizleme ve FLUX.2 görüntü düzenleme aynı model ağırlıklarını iki yoldan çalıştırır (`Araclar/Ortak/LocalModels.py`):
 
-Arşiv sesi temizliği (`clearvoice`) ayrı bir PyTorch ortamında çalışır; ortamın yeri `SES_ONARIM` ile değiştirilebilir. Bazı görüntü ve metin araçları ayrıca `opencv-python`, `mflux` ve `num2words` ister.
+| Yol | Nerede | Kurulum (Python 3.12) |
+| --- | --- | --- |
+| MLX | Apple Silicon Mac (varsayılan) | `uv tool install "mlx-audio==0.6.5" --python 3.12`; FLUX.2 için `mflux` |
+| PyTorch | macOS, Windows, Linux (hangisi varsa: NVIDIA ekran kartı, Apple GPU ya da işlemci) | `pip install torch voxcpm kokoro qwen-tts faster-whisper num2words`, ardından `python -m spacy download en_core_web_sm`; FLUX.2 için `diffusers transformers accelerate` |
+
+Yol `SPEECH_BACKEND=mlx` ya da `torch` ile zorlanabilir. Araçlar modelleri MLX adlarıyla anar (`--whisper mlx-community/whisper-large-v3-turbo-q4` gibi), PyTorch yolu bunları karşılıklarına çevirir. İki yolun rastgele sayı üreteçleri farklı olduğu için aynı tohum aynı sesi, ama birebir aynı okumayı vermez.
+
+PyTorch yolunda DeepFilterNet gürültü temizliği, projenin hazır derlenmiş `deep-filter` programıyla yapılır ([v0.5.6 sürüm sayfası](https://github.com/Rikorose/DeepFilterNet/releases/tag/v0.5.6)). Program PATH'e konur ya da yeri `DEEP_FILTER` ile verilir; bulunamazsa araç, sisteme uygun dosyanın adresini söyleyerek durur. Arşiv sesinin önerilen kipi (`ArsivSesi.py --temizleyici se`, ClearerVoice) bu programı gerektirmez; ayrı bir PyTorch ortamında çalışır ve ortamın yeri `SES_ONARIM` ile değiştirilebilir.
+
+Şimdilik yalnızca macOS'ta çalışan araçlar: Swift Vision görüntü araçları (`Derle.sh`, Xcode Command Line Tools ile). Bazı görüntü araçları ayrıca `opencv-python` ister.
 
 ## Kurulum
 
@@ -81,10 +90,11 @@ Windows'ta `python3` yerine `py` ya da `python` yazılır. Python araçları Tü
 
 ```sh
 node Tests/PipelineTests.mjs   # render, ProRes ara dosyası, renkler, donanım kodlayıcısı ve ölçüm
-python3 Tests/ToolTests.py     # Python araçları, Türkçe harfli klasörler ve kaynak kod denetimi
+python3 Tests/ToolTests.py     # Python araçları, model adları, Türkçe harfli klasörler ve kaynak kod denetimi
+python3 Tests/SpeechTests.py   # PyTorch yolunda Kokoro seslendirmesi ve Whisper kelime zamanlaması (ilk çalıştırmada ~450 MB model indirir)
 ```
 
-Bu iki denetim GitHub'da her gönderimde macOS, Windows ve Linux'ta çalışır (`.github/workflows/Platforms.yml`). Denetim makinelerinde ekran kartı olmadığı için donanım kodlaması orada yalnızca kodlayıcı bulunursa denenir; bulunmazsa üretim hattının açık hata mesajıyla durduğu doğrulanır.
+Bu denetimler GitHub'da her gönderimde macOS, Windows ve Linux'ta çalışır (`.github/workflows/Platforms.yml`). Denetim makinelerinde ekran kartı olmadığı için donanım kodlaması orada yalnızca kodlayıcı bulunursa denenir; bulunmazsa üretim hattının açık hata mesajıyla durduğu doğrulanır.
 
 `<Video>`, `Videolar/Shorts` veya `Videolar/Uzun` altındaki klasörün adıdır (örneğin `NormandiyaCikarmasi`).
 

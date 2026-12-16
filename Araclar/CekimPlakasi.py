@@ -29,7 +29,7 @@
 #   {"ad", "bas", "son", "fps", "kare", "bolge": [x, y, w, h] (kaynak pikseli), "olcek", "genislik", "yukseklik",
 #    "pencere": [[cx, cy, h], ...] (plaka pikseli, kare basina), "yuzGenislik"}
 # Kullanim (numpy ortami):
-#   ~/.local/share/uv/tools/mlx-audio/bin/python -I Araclar/CekimPlakasi.py --video V.mp4 --yuz Yuzler.json \
+#   python -I Araclar/CekimPlakasi.py --video V.mp4 --yuz Yuzler.json \
 #       --plan Plakalar.json --cikti Remotion/Public/Videolar/X/Plaka [--esrgan <RealEsrgan klasoru>] \
 #       [--yalniz C2,C3] [--onizleme] [--kuru]
 #   --onizleme: ESRGAN atlanir (hizli taslak; plaka boyutlari ayni kalir). --kuru: yalnizca bolge ve sure tahmini.

@@ -1,4 +1,4 @@
-# Seslendir: senaryo JSON'undan yapay zeka anlatimi uretir (mlx-audio ile Mac uzerinde, yerel).
+# Seslendir: senaryo JSON'undan yapay zeka anlatimi uretir (yerel; Mac'te MLX, diger sistemlerde PyTorch: Ortak/LocalModels.py).
 # Her cumle ayri uretilir; boylece cumle ve sahne zamanlamalari kesin bilinir. Bunlar Remotion sahne
 # senkronu ve YouTube altyazisi (SRT) icin kullanilir. Ortak arac (Kural 9): her videoda ayni sekilde calisir.
 #
@@ -9,10 +9,11 @@
 #     otomatik olarak yaziya cevrilir (eighteen eighty-four, eighteen eighties).
 #   "kokoro" (eski videolar): Kokoro-82M hazir sesleri, "telaffuz" sozlugu IPA ile. 24 kHz.
 #
-# Kurulum (bir kez): ~/Library/Python/3.9/bin/uv tool install "mlx-audio==0.6.5" --python 3.12 --with misaki \
+# Setup (once), macOS on Apple Silicon: uv tool install "mlx-audio==0.6.5" --python 3.12 --with misaki \
 #   --with num2words --with "spacy>=3.8,<3.9" --with phonemizer-fork --with espeakng-loader --with en_core_web_sm@<url>
-# Kullanim:
-#   ~/.local/share/uv/tools/mlx-audio/bin/python Araclar/Seslendir.py <senaryo.json> <cikti_klasoru> [--kontrol] [--sahne S03]
+# Other systems, Python 3.12: pip install torch voxcpm kokoro num2words (Araclar/Ortak/LocalModels.py)
+# Kullanim (with the Python of that environment):
+#   python Araclar/Seslendir.py <senaryo.json> <cikti_klasoru> [--kontrol] [--sahne S03]
 # senaryo.json:
 #   {"motor": "kanalSesi", "cumleArasi": 0.3, "sahneSonu": 0.75,
 #    "yazilis": {"Houphouet": "Oofway"}, "tohumlar": {"S05.2": 1},
@@ -30,7 +31,12 @@ import re
 import wave
 from pathlib import Path
 
+import sys
+
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Ortak"))
+from LocalModels import Kokoro, VoxCPM, seed  # noqa: E402
 
 a = argparse.ArgumentParser()
 a.add_argument("senaryo")
@@ -84,11 +90,7 @@ if g.kontrol and motor == "kanalSesi":
             print(f"{sahne['id']}.{i + 1}{' (degisti)' if o != c else ''}: {o}")
     raise SystemExit(0)
 
-from mlx_audio.tts.utils import load_model  # noqa: E402
-
 if motor == "kanalSesi":
-    import mlx.core as mx
-
     kimlikYolu = KOK / s.get("kanalSesi", "Kanal/KanalSesi/Referans/Kimlik.json")
     kimlik = json.loads(kimlikYolu.read_text(encoding="utf-8"))
     refYol, istemYol = kimlikYolu.parent / kimlik["referans"]["dosya"], kimlikYolu.parent / kimlik["istem"]["dosya"]
@@ -98,7 +100,7 @@ if motor == "kanalSesi":
     # Tempo: kanal sesinin okuma hizi (Kimlik.json uretim.tempo, senaryoda "tempo" ile ezilebilir). Onbellekte ham
     # model ciktisi durur; tempo birlestirmede ffmpeg atempo ile uygulanir (perde degismez, yeniden uretim gerekmez).
     tempo = float(s.get("tempo", uretim.get("tempo", 1.0)))
-    model = load_model(kimlik["kaynak"]["model"])
+    model = VoxCPM(kimlik["kaynak"]["model"])
     SR = model.sample_rate
 
     def tempoUygula(v: np.ndarray) -> np.ndarray:
@@ -110,14 +112,12 @@ if motor == "kanalSesi":
         return np.frombuffer(r.stdout, dtype=np.float32)
 
     def uret(metin: str, tohum: int) -> np.ndarray:
-        mx.random.seed(tohum)
-        np.random.seed(tohum)
-        r = model.generate(text=metin, ref_audio=str(refYol), prompt_audio=str(istemYol), prompt_text=kimlik["istem"]["metin"] + " ", inference_timesteps=adim, cfg_value=cfg)
-        return np.concatenate([np.array(x.audio, dtype=np.float32) for x in r])
+        seed(tohum)
+        return model.clone(metin, str(refYol), str(istemYol), kimlik["istem"]["metin"] + " ", steps=adim, cfg=cfg)
 else:
-    model = load_model(g.model)
-    boru = model._get_pipeline(dil)
-    SR = 24000
+    model = Kokoro(g.model, dil)
+    boru = model
+    SR = model.sample_rate
 
 if g.kontrol:
     for sahne in sahneler:
@@ -187,8 +187,7 @@ for sahne in sahneler:
                 print(f"   {sahne['id']}.{i + 1}: sure orani {oran:.2f}, yeniden uretiliyor", flush=True)
             wavYaz(yol, v)
         else:
-            sesler = [np.array(r.audio, dtype=np.float32) for r in model.generate(isaretli, voice=ses, speed=hiz, lang_code=dil, split_pattern=r"\n+")]
-            v = sessizlikKirp(np.concatenate(sesler))
+            v = sessizlikKirp(model.speak(isaretli, ses, hiz))
             wavYaz(yol, v)
         if motor == "kanalSesi":
             v = tempoUygula(v)

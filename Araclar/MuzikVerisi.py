@@ -2,7 +2,7 @@
 # Izgara (vurus periyodu ve 0. vurusun sarki zamani) once ayri olculur (onset otokorelasyonu, bas onsetleri, Whisper satir
 # baslari); bu arac yalnizca o izgaradaki her sekizlik konum icin bas ve orta bant onset gucunu (0-1) ve 60 fps bas/RMS
 # zarflarini cikarir. Ses dosyasi videoya girmez; yalnizca zamanlama verisi uretilir (Kural 7).
-# Gereksinim: numpy (ornegin ~/.local/share/uv/tools/mlx-audio/bin/python).
+# Gereksinim: numpy.
 # Kullanim:
 #   python -I Araclar/MuzikVerisi.py --ses Parca.wav --vurus 0.32012 --faz 0.11 --muzik-bas 0 --sure 40 --cikti Muzik.json
 # Tum zamanlar ciktida video saniyesine gore yorumlanir: video 0. saniyede sarkinin `muzik-bas` saniyesindedir.

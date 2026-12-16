@@ -3,13 +3,14 @@
 # eslestirilir; ekrandaki yazim senaryodan gelir (Whisper'in yazimi degil). Sayilar iki tarafta da yaziya cevrilerek
 # eslenir (1951 = nineteen fifty-one). Eslesmeyen kelimenin zamani komsularindan dogrusal olarak tahmin edilir.
 # Kullanim:
-#   ~/.local/share/uv/tools/mlx-audio/bin/python -I Araclar/KelimeZamanla.py <ses.wav> <cumleler.json> <cikti.json> --whisper <model>
+#   python -I Araclar/KelimeZamanla.py <ses.wav> <cumleler.json> <cikti.json> --whisper <model>   (model environment; Ortak/LocalModels.py)
 # cumleler.json: {"cumleler": [{"metin": "...", "bas": 0.25, "son": 9.6}]}   (zamanlar ses dosyasina gore, saniye)
 # cikti.json: {"kelimeler": [{"k": "Libya", "bas": 2.61, "son": 2.98, "cumle": 0, "eslesti": true}]}
 import argparse
 import difflib
 import json
 import re
+import sys
 from pathlib import Path
 
 a = argparse.ArgumentParser()
@@ -44,15 +45,10 @@ for ci, c in enumerate(tanim['cumleler']):
 	for k in c['metin'].split():
 		gosterim.append((k, ci))
 
-from mlx_audio.stt.utils import load_model  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'Ortak'))
+from LocalModels import Whisper  # noqa: E402
 
-wm = load_model(g.whisper)
-# Bazi MLX Whisper kopyalarinda (ornegin mlx-community/whisper-large-v3-turbo-q4) dil isleyicisi yoktur; o durumda
-# ozgun modelin isleyicisi yuklenir (yalnizca belirtec dosyalari, model agirliklari degil).
-if getattr(wm, '_processor', None) is None:
-	from transformers import WhisperProcessor
-	wm._processor = WhisperProcessor.from_pretrained('openai/whisper-large-v3-turbo')
-r = wm.generate(g.ses, language='en', word_timestamps=True)
+r = Whisper(g.whisper).transcribe(g.ses, language='en', word_timestamps=True)
 duyulan = [(w['word'].strip(), float(w['start']), float(w['end'])) for s in r.segments for w in s.get('words', [])]
 
 # Alt birim dizileri ve kaynak indeksleri

@@ -4,7 +4,7 @@
 #   2) Ses tutarliligi (--benzerlik): her cumlenin konusmaci gomusu kanal sesinin kaynak kaydiyla karsilastirilir
 #      (Qwen3-TTS Base konusmaci kodlayicisi). Ayni kaydin iki yarisi ~0.997, farkli konusmacilar ~0.95-0.97 verir.
 # Kullanim:
-#   ~/.local/share/uv/tools/mlx-audio/bin/python -I Araclar/AnlatimKontrol.py <ses_klasoru> --whisper <model_yolu>
+#   python -I Araclar/AnlatimKontrol.py <ses_klasoru> --whisper <model_yolu>   (model environment; Ortak/LocalModels.py)
 #       [--benzerlik] [--esik 92] [--benzerlikEsik 0.98]
 # ses_klasoru: Seslendir.py ciktisi (Anlatim.wav, Zamanlama.json). Sonuc: <ses_klasoru>/Kontrol.json ve ekranda
 # esigin altinda kalan cumleler. Whisper kayit sonunda olmayan ifade uydurabilir; supheli cumle elle bolunup yeniden dinlenir.
@@ -12,11 +12,14 @@ import argparse
 import difflib
 import json
 import re
+import sys
 import wave
 from pathlib import Path
 
-import mlx.core as mx
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'Ortak'))
+from LocalModels import QwenTTS, Whisper, free  # noqa: E402
 
 a = argparse.ArgumentParser()
 a.add_argument('klasor')
@@ -65,36 +68,26 @@ def parcaYaz(c: dict) -> np.ndarray:
 	return x
 
 
-from mlx_audio.stt.utils import load_model as sttYukle  # noqa: E402
-
-wm = sttYukle(g.whisper)
-# Bazi MLX Whisper kopyalarinda (ornegin mlx-community/whisper-large-v3-turbo-q4) dil isleyicisi yoktur; o durumda
-# ozgun modelin isleyicisi yuklenir (yalnizca belirtec dosyalari, model agirliklari degil).
-if getattr(wm, '_processor', None) is None:
-	from transformers import WhisperProcessor
-	wm._processor = WhisperProcessor.from_pretrained('openai/whisper-large-v3-turbo')
+wm = Whisper(g.whisper)
 sonuc = {}
 for sid, n, c in cumleler:
 	parcaYaz(c)
-	duyulan = wm.generate(str(gecici), language='en').text.strip()
+	duyulan = wm.transcribe(gecici, language='en').text.strip()
 	oran = difflib.SequenceMatcher(None, normal(c['metin']), normal(duyulan)).ratio() * 100
 	sonuc[f'{sid}.{n}'] = {'eslesme': round(oran, 1), 'metin': c['metin'], 'duyulan': duyulan, 'sure': round(c['son'] - c['bas'], 2)}
 del wm
-mx.clear_cache()
+free()
 
 if g.benzerlik:
 	from scipy.signal import resample_poly
 
-	from mlx_audio.tts.utils import load_model
-
-	q = load_model('mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16')
+	q = QwenTTS('mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16')
 	kimlikYolu = Path(g.kanalSesi)
 	kimlik = json.loads(kimlikYolu.read_text(encoding='utf-8'))
 
 	def gomu(x: np.ndarray, xsr: int) -> np.ndarray:
 		y = resample_poly(x, 24000, xsr).astype(np.float32) if xsr != 24000 else x
-		v = np.array(q.extract_speaker_embedding(mx.array(y), 24000)).flatten()
-		return v / np.linalg.norm(v)
+		return q.speaker_embedding(y)
 
 	with wave.open(str(kimlikYolu.parent / kimlik['kaynak']['dosya'])) as w:
 		ksr = w.getframerate()
