@@ -1,0 +1,115 @@
+{
+ "aciklama": "HabatRiyah ses plani (Ses/PlanOlustur.py ile uretilir; elle duzenlemeyin): nasheed tek parca ve kesintisiz (sarki 2.0 sn'den), anlatim cumlelerinin video zamanlari.",
+ "sure": 36.697,
+ "basKayma": 2.0,
+ "muzik": [
+  {
+   "sarkiBas": 2.0,
+   "sarkiSon": 38.697,
+   "videoBas": 0.0,
+   "videoSon": 36.697,
+   "giris": 0.35,
+   "sonum": 0.8
+  }
+ ],
+ "anlatim": [
+  {
+   "id": "A1_01",
+   "dosya": "A1_01_65603f25be57.wav",
+   "bas": 0.15,
+   "son": 1.362,
+   "metin": "You know this nasheed."
+  },
+  {
+   "id": "A1_02",
+   "dosya": "A1_02_1a40dfef9132.wav",
+   "bas": 1.56,
+   "son": 2.59,
+   "metin": "But not its story."
+  },
+  {
+   "id": "A2_01",
+   "dosya": "A2_01_640504d56ff0.wav",
+   "bas": 6.1,
+   "son": 7.494,
+   "metin": "The storm it sings of?"
+  },
+  {
+   "id": "A2_02",
+   "dosya": "A2_02_d152615c0d08.wav",
+   "bas": 7.64,
+   "son": 8.432,
+   "metin": "Desert Storm."
+  },
+  {
+   "id": "A3_01",
+   "dosya": "A3_01_6d6974c5d690.wav",
+   "bas": 11.05,
+   "son": 12.402,
+   "metin": "Over thirty nations."
+  },
+  {
+   "id": "A3_02",
+   "dosya": "A3_02_edfbefcb4f85.wav",
+   "bas": 12.6,
+   "son": 13.793,
+   "metin": "Arab armies too."
+  },
+  {
+   "id": "A4_01",
+   "dosya": "A4_01_9ca511f9fa33.wav",
+   "bas": 14.5,
+   "son": 16.015,
+   "metin": "And the hands that seized?"
+  },
+  {
+   "id": "A4_02",
+   "dosya": "A4_02_81aaae9aa097.wav",
+   "bas": 16.21,
+   "son": 18.316,
+   "metin": "Iraq's army, which took Kuwait."
+  },
+  {
+   "id": "A5_01",
+   "dosya": "A5_01_497eec1f4870.wav",
+   "bas": 18.52,
+   "son": 20.499,
+   "metin": "Near the end, it says it plainly."
+  },
+  {
+   "id": "A5_02",
+   "dosya": "A5_02_a324bfd5ea95.wav",
+   "bas": 21.4,
+   "son": 22.629,
+   "metin": "Our land is free."
+  },
+  {
+   "id": "A5_03",
+   "dosya": "A5_03_07e262b84f52.wav",
+   "bas": 22.93,
+   "son": 24.515,
+   "metin": "The sun of Kuwait has risen."
+  },
+  {
+   "id": "A6_01",
+   "dosya": "A6_01_73c33d7c6a5e.wav",
+   "bas": 26.51,
+   "son": 29.577,
+   "metin": "Online, it's a warrior nasheed for any fight."
+  },
+  {
+   "id": "A7_01",
+   "dosya": "A7_01_e1d39904b806.wav",
+   "bas": 29.8,
+   "son": 32.076,
+   "metin": "But every battle song has an address."
+  },
+  {
+   "id": "A7_02",
+   "dosya": "A7_02_d2cc521d85f9.wav",
+   "bas": 32.3,
+   "son": 34.793,
+   "metin": "This one: Kuwait, 1991."
+  }
+ ]
+}

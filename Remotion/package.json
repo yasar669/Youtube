@@ -1,0 +1,28 @@
+{
+  "name": "yasar-nigiz-remotion",
+  "private": true,
+  "description": "Kanalin ortak Remotion altyapisi: kimlik tasarimlari, video grafikleri ve parametreli ortak bilesenler",
+  "scripts": {
+    "studio": "remotion studio",
+    "still": "remotion still",
+    "render": "node Uretim.mjs render",
+    "birlestir": "node Uretim.mjs birlestir",
+    "uret": "node Uretim.mjs uret",
+    "olc": "node Uretim.mjs olc",
+    "kare": "node Uretim.mjs kare",
+    "kapak": "node Uretim.mjs kapak",
+    "yardim": "node Uretim.mjs yardim"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.539",
+    "@remotion/google-fonts": "4.0.539",
+    "d3-geo": "3.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "3.1.1",
+    "@types/react": "19.3.0"
+  }
+}

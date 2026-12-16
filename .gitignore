@@ -1,0 +1,34 @@
+# Bu repo izin listesiyle çalışır: varsayılan olarak her şey dışarıdadır,
+# yalnızca aşağıda açıkça izin verilen kod ve yapılandırma dosyaları izlenir.
+# Böylece video, ses, görsel ve render çıktıları yanlışlıkla GitHub'a gitmez.
+*
+!*/
+
+# Kurallar
+!/CLAUDE.md
+!/.gitignore
+
+# Kod (Araclar, Remotion ve video klasörlerindeki videoya özel betikler)
+!*.py
+!*.sh
+!*.swift
+!*.ts
+!*.tsx
+!*.mjs
+!*.js
+
+# Proje ve Remotion yapılandırması
+!/package.json
+!/Remotion/package.json
+!/Remotion/package-lock.json
+!/Remotion/tsconfig.json
+
+# Remotion kaynaklarındaki veri dosyaları (Fotolar.json, Muzik.json gibi)
+!/Remotion/Kaynak/**/*.json
+
+# İzin listesine rağmen hiçbir zaman izlenmeyenler
+node_modules/
+__pycache__/
+checkpoints/
+Ham/
+.DS_Store

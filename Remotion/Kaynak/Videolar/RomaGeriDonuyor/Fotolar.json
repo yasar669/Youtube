@@ -1,0 +1,29 @@
+{
+ "Arena": {
+  "dosya": "Videolar/RomaGeriDonuyor/Foto/Arena.jpg",
+  "g": 1920,
+  "y": 2560,
+  "odak": [
+   0.5,
+   0.55
+  ]
+ },
+ "Kemerler": {
+  "dosya": "Videolar/RomaGeriDonuyor/Foto/Kemerler.jpg",
+  "g": 2200,
+  "y": 1467,
+  "odak": [
+   0.42,
+   0.5
+  ]
+ },
+ "Orman": {
+  "dosya": "Videolar/RomaGeriDonuyor/Foto/Orman.jpg",
+  "g": 2200,
+  "y": 1239,
+  "odak": [
+   0.36,
+   0.5
+  ]
+ }
+}

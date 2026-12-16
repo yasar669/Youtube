@@ -1,0 +1,56 @@
+{
+ "Buzdagi": {
+  "dosya": "Videolar/GronlandPazarligi/Foto/Buzdagi.jpg",
+  "g": 1215,
+  "y": 2160,
+  "odak": [
+   0.5,
+   0.5
+  ]
+ },
+ "RenkliEvler": {
+  "dosya": "Videolar/GronlandPazarligi/Foto/RenkliEvler.jpg",
+  "g": 1400,
+  "y": 2489,
+  "odak": [
+   0.5,
+   0.5
+  ]
+ },
+ "Bayraklar": {
+  "dosya": "Videolar/GronlandPazarligi/Foto/Bayraklar.jpg",
+  "g": 1400,
+  "y": 2489,
+  "odak": [
+   0.5,
+   0.5
+  ]
+ },
+ "LouisianaAntlasmasi": {
+  "dosya": "Videolar/GronlandPazarligi/Foto/LouisianaAntlasmasi.jpg",
+  "g": 1283,
+  "y": 1518,
+  "odak": [
+   0.5,
+   0.5
+  ]
+ },
+ "AlaskaCeki": {
+  "dosya": "Videolar/GronlandPazarligi/Foto/AlaskaCeki.jpg",
+  "g": 1400,
+  "y": 700,
+  "odak": [
+   0.5,
+   0.5
+  ]
+ },
+ "DanimarkaMakbuzu": {
+  "dosya": "Videolar/GronlandPazarligi/Foto/DanimarkaMakbuzu.jpg",
+  "g": 1400,
+  "y": 1026,
+  "odak": [
+   0.5,
+   0.5
+  ]
+ }
+}
